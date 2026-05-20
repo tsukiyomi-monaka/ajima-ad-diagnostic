@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google検索広告 施策診断ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1520;
+    --surface: #162030;
+    --surface2: #1A2840;
+    --border: #253550;
+    --accent: #3B72BA;
+    --accent-hover: #4D84CA;
+    --accent-light: rgba(59,114,186,0.13);
+    --green: #2E9E5B;
+    --yellow: #E8A800;
+    --red: #D94235;
+    --text: #F0F5FF;
+    --text-muted: #B0C8E8;
+    --text-dim: #7A98C0;
+    --card-hover: #1E3055;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: rgba(15,22,41,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .logo-sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 24px 0;
+  }
+  .progress-bar-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #6FA4DC);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .progress-steps {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .progress-step {
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .progress-step.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .progress-step.done {
+    color: var(--green);
+    border-color: var(--green);
+    background: rgba(52,168,83,0.1);
+  }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 24px 0;
+  }
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .breadcrumb-item {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumb-item .label {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .breadcrumb-arrow {
+    color: var(--text-dim);
+    font-size: 10px;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+
+  /* ===== QUESTION PANEL ===== */
+  .question-panel {
+    animation: fadeSlideIn 0.35s ease both;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .question-step-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #F2F6FF;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .question-desc {
+    font-size: 14px;
+    color: #B8CCEC;
+    margin-bottom: 28px;
+  }
+
+  /* ===== OPTION CARDS ===== */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .option-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent-light), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+  .option-card:hover {
+    border-color: var(--accent);
+    background: var(--card-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(59,114,186,0.18);
+  }
+  .option-card:hover::before { opacity: 1; }
+  .option-card:active { transform: translateY(0); }
+  .option-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: var(--surface2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .option-body { flex: 1; }
+  .option-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #F2F6FF;
+    margin-bottom: 5px;
+  }
+  .option-detail {
+    font-size: 13px;
+    color: #B8CCEC;
+    line-height: 1.55;
+  }
+  .option-arrow {
+    font-size: 16px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 4px;
+    transition: transform 0.22s, color 0.22s;
+  }
+  .option-card:hover .option-arrow {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  /* ===== RESULT PANEL ===== */
+  .result-panel {
+    animation: fadeSlideIn 0.35s ease both;
+  }
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-light);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+  .result-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .result-subtitle {
+    font-size: 15px;
+    color: #B8CCEC;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-section {
+    margin-bottom: 24px;
+  }
+  .result-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .reason-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    font-size: 14px;
+    color: #D8E6F8;
+    line-height: 1.8;
+  }
+
+  .steps-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .step-text {
+    font-size: 14px;
+    color: #D8E6F8;
+    line-height: 1.7;
+    flex: 1;
+  }
+  .step-text strong { color: #7AAEE8; }
+
+  /* ===== COMMENT TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px 10px 0 0;
+    padding: 4px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 14px;
+    background: none;
+    border: none;
+    border-radius: 7px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59,114,186,0.35);
+  }
+  .tab-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 18px;
+    position: relative;
+  }
+  .comment-text {
+    font-size: 14px;
+    color: #D8E6F8;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+  .copy-btn {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+  .copy-btn.copied {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(52,168,83,0.1);
+  }
+
+  /* ===== ACTION BUTTONS ===== */
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(59,114,186,0.3);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 6px 20px rgba(59,114,186,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+    background: var(--surface2);
+  }
+  .btn-ghost {
+    background: none;
+    color: var(--text-dim);
+    border: 1.5px solid transparent;
+    padding: 11px 14px;
+  }
+  .btn-ghost:hover {
+    color: var(--text-muted);
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  /* ===== TAGS ===== */
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-difficulty-low { background: rgba(52,168,83,0.15); color: var(--green); border: 1px solid rgba(52,168,83,0.3); }
+  .tag-difficulty-mid { background: rgba(251,188,4,0.15); color: var(--yellow); border: 1px solid rgba(251,188,4,0.3); }
+  .tag-difficulty-high { background: rgba(234,67,53,0.15); color: var(--red); border: 1px solid rgba(234,67,53,0.3); }
+  .tag-effect { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(59,114,186,0.3); }
+  .tag-time { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .main { padding: 20px 16px 60px; }
+    .progress-wrap, .breadcrumb-wrap { padding-left: 16px; padding-right: 16px; }
+    .header { padding: 12px 16px; }
+    .question-text { font-size: 18px; }
+    .result-title { font-size: 20px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .action-buttons { flex-direction: column; }
+    .btn { justify-content: center; }
+  }
+
+  /* ===== START SCREEN ===== */
+  .start-screen {
+    animation: fadeSlideIn 0.45s ease both;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .start-hero-area {
+    text-align: center;
+    padding: 32px 0 28px;
+  }
+  .start-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(59,114,186,0.15);
+    border: 1px solid rgba(59,114,186,0.4);
+    color: #7AAEE8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .start-badge::before { content: '●'; font-size: 8px; color: #5DD4A0; }
+  .start-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #F2F6FF;
+    margin-bottom: 14px;
+    line-height: 1.35;
+  }
+  .start-title span { color: var(--accent); }
+  .start-desc {
+    font-size: 15px;
+    color: #B8CCEC;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  /* 3-step flow */
+  .start-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 28px 0 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .start-flow-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+  .flow-num {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(59,114,186,0.4);
+  }
+  .flow-body {}
+  .flow-label {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .flow-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F2F6FF;
+  }
+  .flow-sub {
+    font-size: 11px;
+    color: #8AA0C0;
+    margin-top: 2px;
+  }
+  .flow-divider {
+    width: 32px;
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+    margin: 0 8px;
+    position: relative;
+  }
+  .flow-divider::after {
+    content: '›';
+    position: absolute;
+    right: -6px;
+    top: -9px;
+    color: var(--text-dim);
+    font-size: 18px;
+  }
+
+  /* 対応課題グリッド */
+  .start-categories {
+    margin-bottom: 28px;
+  }
+  .start-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .start-section-label::before, .start-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .start-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .start-cat-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .start-cat-item:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-1px);
+  }
+  .cat-icon {
+    font-size: 20px;
+    width: 34px; height: 34px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .cat-body {}
+  .cat-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #F2F6FF;
+    line-height: 1.3;
+  }
+  .cat-hint {
+    font-size: 11px;
+    color: #8AA0C0;
+    margin-top: 2px;
+  }
+
+  /* Feature 2x2 */
+  .start-features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .start-feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .feat-icon {
+    font-size: 22px;
+    width: 40px; height: 40px;
+    background: var(--surface2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .feat-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #F2F6FF;
+    margin-bottom: 2px;
+  }
+  .feat-desc {
+    font-size: 11px;
+    color: #8AA0C0;
+  }
+
+  /* CTA */
+  .start-cta-wrap {
+    text-align: center;
+    padding: 8px 0 20px;
+  }
+  .start-cta {
+    font-size: 17px !important;
+    padding: 16px 48px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(59,114,186,0.45) !important;
+    letter-spacing: 0.02em;
+  }
+  .start-cta:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 40px rgba(59,114,186,0.55) !important;
+  }
+  .start-cta-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* Responsive start */
+  @media (max-width: 640px) {
+    .start-cat-grid { grid-template-columns: repeat(2, 1fr); }
+    .start-features-grid { grid-template-columns: 1fr; }
+    .start-flow { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .flow-divider { width: 2px; height: 20px; margin: 0 16px; }
+    .flow-divider::after { content: '↓'; right: -10px; top: 2px; }
+    .start-title { font-size: 22px; }
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* ---- Platform Select ---- */
+  .platform-select-screen { max-width: 800px; margin: 0 auto; padding: 20px 0 40px; }
+  .platform-header { text-align: center; margin-bottom: 32px; }
+  .platform-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .platform-subtitle { font-size: 14px; color: var(--text-muted); }
+  .platform-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+  .platform-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .15s;
+    position: relative;
+  }
+  .platform-card:hover {
+    border-color: var(--plat-color, var(--accent));
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+  .platform-card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .platform-icon { font-size: 28px; line-height: 1; }
+  .platform-info { flex: 1; }
+  .platform-name { font-size: 17px; font-weight: 700; color: var(--text); }
+  .platform-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .platform-count {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .platform-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin-bottom: 12px; }
+  .platform-arrow {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--plat-color, var(--accent));
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="showStart(); return false;">
+      <div class="logo-icon" style="background:linear-gradient(135deg,#3B72BA,#5590D0);font-size:16px;font-weight:900;color:#fff;letter-spacing:-0.5px;">A</div>
+      <div class="logo-text">
+        AJIMA <span style="color:#7AAEE8;font-weight:400;">広告施策診断</span>
+        <span class="logo-sub">広告施策診断ツール | Google / Yahoo! / Meta</span>
+      </div>
+    </a>
+  </div>
+</header>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-steps" id="progressSteps"></div>
+</div>
+
+<div class="breadcrumb-wrap" id="breadcrumbWrap" style="display:none">
+  <div class="breadcrumb" id="breadcrumb"></div>
+</div>
+
+<main class="main" id="main"></main>
+
+<script>
+// ============================================================
+// DIAGNOSTIC DATA
+// ============================================================
+const QUESTIONS_GOOGLE = {
+  q1: {
+    step: 1,
+    label: 'STEP 1 / 課題の特定',
+    text: '最も改善したい課題は何ですか？',
+    desc: '現在のキャンペーンで最も困っている問題を選んでください。',
+    options: [
+      { id: 'a', text: 'コンバージョンが少ない', detail: 'お問い合わせ・購入・資料請求などが取れない', icon: '🎯', next: 'q2' },
+      { id: 'b', text: 'クリック数が少ない', detail: '広告は表示されているがクリックされない', icon: '👆', next: 'q6' },
+      { id: 'c', text: 'コスト・CPAが高い', detail: '予算に対して成果が出ない・費用対効果が悪い', icon: '💰', next: 'q10' },
+      { id: 'd', text: '品質スコアが低い', detail: '品質スコアが5以下、または改善が必要と表示', icon: '⭐', next: 'q14' },
+      { id: 'e', text: 'インプレッションが少ない', detail: '広告がほとんど表示されない・リーチが足りない', icon: '👁️', next: 'q17' },
+      { id: 'f', text: 'アカウント構造・設定を見直したい', detail: 'ブランド分離・競合対策・広告グループ整理など', icon: '🏗️', next: 'q20' },
+    ]
+  },
+
+  // ---- FLOW: コンバージョンが少ない ----
+  q2: {
+    step: 2,
+    label: 'STEP 2 / 状況確認',
+    text: 'コンバージョンの追跡設定は正常に機能していますか？',
+    desc: 'Googleタグマネージャーや Googleタグでの計測状況を確認してください。',
+    options: [
+      { id: 'a', text: '追跡に問題がある（未設定・ズレがある）', detail: 'コンバージョンが0件、または実数とかい離がある', icon: '⚠️', next: 'r1' },
+      { id: 'b', text: '追跡は正常だが、CVが目標の50%以下', detail: '計測は合っているが絶対数が少ない', icon: '📉', next: 'q3' },
+      { id: 'c', text: '追跡は正常で、CVは目標の50〜80%程度', detail: 'もう少しで目標に届きそうな状況', icon: '📊', next: 'q4' },
+      { id: 'd', text: 'CVはほぼ目標通りだが、もっと増やしたい', detail: 'リーチ拡大・リマーケティング活用を検討したい', icon: '🚀', next: 'q5' },
+    ]
+  },
+  q3: {
+    step: 3,
+    label: 'STEP 3 / 入札戦略',
+    text: '現在の入札戦略を教えてください。',
+    desc: 'キャンペーン設定の「入札」から確認できます。',
+    options: [
+      { id: 'a', text: '手動CPC（クリック単価を自分で設定）', detail: 'Enhanced CPCも含む', icon: '🖐️', next: 'r2' },
+      { id: 'b', text: '目標コンバージョン単価（tCPA）', detail: 'スマートビディングの一種', icon: '🤖', next: 'r3' },
+      { id: 'c', text: '目標広告費用対効果（tROAS）またはその他', detail: 'コンバージョン数の最大化なども含む', icon: '📈', next: 'r4' },
+    ]
+  },
+  q4: {
+    step: 3,
+    label: 'STEP 3 / 改善箇所の特定',
+    text: 'ランディングページ（LP）の状況はいかがですか？',
+    desc: '直帰率やセッション時間など、アナリティクスのデータも参考にしてください。',
+    options: [
+      { id: 'a', text: 'LPの直帰率が高い・滞在時間が短い', detail: 'ユーザーがすぐ離脱してしまっている', icon: '🚪', next: 'r5' },
+      { id: 'b', text: 'LPは問題ないが広告のCTRが低い', detail: '広告文の訴求力に課題がある', icon: '📝', next: 'r6' },
+    ]
+  },
+
+  q5: {
+    step: 3,
+    label: 'STEP 3 / リーチ拡大',
+    text: 'リマーケティングリスト（RLSA）を検索広告に活用していますか？',
+    desc: 'サイト訪問者や過去の購入者リストを使った入札調整・ターゲティングの設定状況を確認してください。',
+    options: [
+      { id: 'a', text: '未設定・ほとんど活用していない', detail: 'サイト訪問者への再アプローチができていない', icon: '🎣', next: 'r24' },
+      { id: 'b', text: 'RLSAは設定済みだが、マイクロCVは未設定', detail: '小さな行動（閲覧・動画視聴等）を計測していない', icon: '📏', next: 'r27' },
+      { id: 'c', text: 'RLSA・マイクロCVともに設定済み', detail: 'シグナルを増やしてスマートビディング精度を上げたい', icon: '🤖', next: 'r4' },
+    ]
+  },
+
+  // ---- FLOW: クリック数が少ない ----
+  q6: {
+    step: 2,
+    label: 'STEP 2 / 状況確認',
+    text: 'CTR（クリック率）と掲載順位の状況を教えてください。',
+    desc: 'Google広告の「検索語句レポート」や「広告レポート」で確認できます。',
+    options: [
+      { id: 'a', text: 'CTRが低い（インプレッションはある）', detail: '表示はされているがクリックされない状態', icon: '🎭', next: 'q7' },
+      { id: 'b', text: 'インプレッションが少ない（そもそも表示されない）', detail: '検索に対して広告が出ていない', icon: '🫥', next: 'q8' },
+      { id: 'c', text: '広告アセット（拡張機能）が少ない・未設定', detail: 'サイトリンクやコールアウトが不十分で広告が小さい', icon: '📎', next: 'r23' },
+    ]
+  },
+  q7: {
+    step: 3,
+    label: 'STEP 3 / 掲載順位',
+    text: '平均掲載順位（インプレッションシェアの損失要因）はいかがですか？',
+    desc: '「競合他社比較」レポートのインプレッションシェア損失（ランク）で確認できます。',
+    options: [
+      { id: 'a', text: '順位が低い（掲載順位の損失が20%超）', detail: '広告ランクが競合に負けている', icon: '⬇️', next: 'r7' },
+      { id: 'b', text: '順位は問題ないがCTRが業界平均を下回る', detail: '表示位置はいいが広告文の魅力が足りない', icon: '📋', next: 'r8' },
+    ]
+  },
+  q8: {
+    step: 3,
+    label: 'STEP 3 / 予算・キーワード',
+    text: '1日の予算の消化状況を教えてください。',
+    desc: 'キャンペーンの「予算消化率」列で確認できます。',
+    options: [
+      { id: 'a', text: '予算が余っている（消化率80%以下）', detail: 'キーワードが少なすぎる・検索ボリュームが低い', icon: '💤', next: 'r9' },
+      { id: 'b', text: '予算を使い切っている（予算不足の表示あり）', detail: '予算上限でリーチが制限されている', icon: '🔋', next: 'r10' },
+    ]
+  },
+
+  // ---- FLOW: コスト・CPAが高い ----
+  q10: {
+    step: 2,
+    label: 'STEP 2 / コスト分析',
+    text: 'コストが高い主な原因はどちらですか？',
+    desc: '「キャンペーン」→「入札単価」でCPC、「コンバージョン」でCPAを確認できます。',
+    options: [
+      { id: 'a', text: 'CPCが高い（クリック単価が高い）', detail: '1クリックあたりのコストが予算を圧迫している', icon: '💸', next: 'q11' },
+      { id: 'b', text: 'CPAが高い（コンバージョン単価が高い）', detail: 'クリックはあるがCVに繋がりにくい', icon: '📉', next: 'q12' },
+      { id: 'c', text: '時間帯・デバイス・地域でコストにムラがある', detail: '特定のセグメントで無駄なコストが発生している', icon: '🗂️', next: 'r25' },
+    ]
+  },
+  q11: {
+    step: 3,
+    label: 'STEP 3 / CPC高騰の原因',
+    text: '該当キーワードの品質スコアはいくつですか？',
+    desc: 'キーワードタブの「品質スコア」列で確認（表示されない場合は列を追加）。',
+    options: [
+      { id: 'a', text: '品質スコアが5以下（または不明）', detail: '品質が低いためオークションで不利になっている', icon: '⭐', next: 'r11' },
+      { id: 'b', text: '品質スコアは6以上（競合入札が激化）', detail: '市場自体の競争が激しくCPCが上がっている', icon: '🥊', next: 'r12' },
+    ]
+  },
+  q12: {
+    step: 3,
+    label: 'STEP 3 / CPA高騰の原因',
+    text: 'どのキーワード・広告グループのCPAが特に高いですか？',
+    desc: 'セグメント別にパフォーマンスを確認してください。',
+    options: [
+      { id: 'a', text: '特定のキーワードのCPAが突出して高い', detail: '一部のキーワードが全体のコストを押し上げている', icon: '🎯', next: 'r13' },
+      { id: 'b', text: '全体的にCPAが高い（特定の原因が不明）', detail: 'ターゲティング全体に課題がある可能性', icon: '🔍', next: 'r14' },
+    ]
+  },
+
+  // ---- FLOW: 品質スコアが低い ----
+  q14: {
+    step: 2,
+    label: 'STEP 2 / スコア診断',
+    text: '品質スコアの構成指標で、特に「低い」と表示されているのはどれですか？',
+    desc: 'キーワードの「品質スコア」列にカーソルを合わせると3つの構成指標が表示されます。',
+    options: [
+      { id: 'a', text: '広告の関連性が「低い」', detail: 'キーワードと広告文のマッチングに問題', icon: '🔗', next: 'r15' },
+      { id: 'b', text: 'ランディングページの利便性が「低い」', detail: 'LPの内容・速度・UXに問題', icon: '🌐', next: 'r16' },
+      { id: 'c', text: '予想クリック率が「低い」', detail: '広告文が競合に比べてクリックされにくい', icon: '📊', next: 'r17' },
+      { id: 'd', text: '全体的に低い（何から手をつければよいかわからない）', detail: '総合的な品質スコア改善の優先順位を知りたい', icon: '🔧', next: 'r30' },
+    ]
+  },
+
+  // ---- FLOW: インプレッションが少ない ----
+  q17: {
+    step: 2,
+    label: 'STEP 2 / 予算確認',
+    text: '1日の予算の消化状況を教えてください。',
+    desc: 'キャンペーンの「予算消化状況」や「インプレッションシェア損失（予算）」で確認できます。',
+    options: [
+      { id: 'a', text: '予算が余っている（消化率60%以下）', detail: '予算が原因ではなくキーワードや入札に問題', icon: '💤', next: 'q18' },
+      { id: 'b', text: '予算を使い切っている（インプレッションシェア損失（予算）がある）', detail: '予算不足でインプレッションが制限されている', icon: '💰', next: 'r21' },
+      { id: 'c', text: '動的検索広告（DSA）をまだ使っていない', detail: 'サイト全体を網羅した自動広告でリーチを拡大したい', icon: '🤖', next: 'r22' },
+    ]
+  },
+  q18: {
+    step: 3,
+    label: 'STEP 3 / キーワード分析',
+    text: 'キーワードとマッチタイプの状況を教えてください。',
+    desc: 'キーワードタブで各キーワードのインプレッション数と検索語句レポートを確認してください。',
+    options: [
+      { id: 'a', text: '登録キーワードの検索ボリュームが少ない', detail: 'ニッチすぎるキーワードや完全一致のみで狭い', icon: '🔎', next: 'r19' },
+      { id: 'b', text: '除外キーワードが多すぎる・設定が厳しすぎる', detail: '除外設定によって対象範囲が狭くなっている', icon: '🚫', next: 'r20' },
+    ]
+  },
+  // ---- FLOW: アカウント構造・設定を見直したい ----
+  q20: {
+    step: 2,
+    label: 'STEP 2 / 見直し領域',
+    text: '特にどの設定・構造を見直したいですか？',
+    desc: 'アカウント全体の健全性を高めるための施策カテゴリを選んでください。',
+    options: [
+      { id: 'a', text: 'ブランド・競合キャンペーンの整理', detail: 'ブランドKWの分離や競合ブランドへの出稿を検討したい', icon: '🏷️', next: 'q22' },
+      { id: 'b', text: '広告グループ構造の最適化', detail: '1グループに複数テーマが混在・構造が複雑すぎる', icon: '🗂️', next: 'r31' },
+      { id: 'c', text: '検索語句の管理体制を整えたい', detail: '除外KWの追加漏れや検索語句レビューが習慣化できていない', icon: '🔍', next: 'r32' },
+      { id: 'd', text: 'コンバージョン計測の多様化', detail: 'マイクロCVや複数のゴール設定で計測精度を上げたい', icon: '📐', next: 'r27' },
+    ]
+  },
+  q22: {
+    step: 3,
+    label: 'STEP 3 / キャンペーン分離',
+    text: 'ブランド・競合キャンペーンの現在の状況を教えてください。',
+    desc: '自社ブランド名や競合社名を検索するユーザーへの対応方針を確認します。',
+    options: [
+      { id: 'a', text: 'ブランドKWが一般KWと同じキャンペーンに混在', detail: '入札・予算管理が難しくなっている', icon: '🔀', next: 'r28' },
+      { id: 'b', text: '競合ブランドへの出稿を新たに始めたい', detail: '競合他社名で検索するユーザーを取り込みたい', icon: '⚔️', next: 'r29' },
+    ]
+  },
+};
+
+// ============================================================
+// RESULTS DATA
+// ============================================================
+const RESULTS_GOOGLE = {
+  r1: {
+    title: 'コンバージョンタグの診断・修正',
+    subtitle: '計測の土台を正すことが最優先施策です。正しいデータなしには最適化ができません。',
+    category: '計測・トラッキング',
+    difficulty: 'mid',
+    effect: '★★★★★',
+    timeEstimate: '1〜2日',
+    reason: 'コンバージョンが正確に計測されていない場合、スマートビディングが正しく機能しないだけでなく、実際の成果を把握することも不可能になります。まずタグが正しく発火しているかを確認し、重複計測・未計測を修正することが最優先です。',
+    steps: [
+      '【Googleタグの確認】GTMを使用中の場合は「プレビューモード」（GTM画面右上→Preview）でタグの発火を確認。GTM未使用の場合はChromeの拡張機能「Tag Assistant Companion」(Google公式)を使用する（※旧「Tag Assistant Legacy」は2022年廃止）',
+      '【コンバージョンページの確認】サンクスページ（完了ページ）のURLが正しく設定されているか、リダイレクト後に計測できているか確認する',
+      '【タグマネージャーのプレビュー確認】GTMを使用している場合、「プレビュー」モードでコンバージョントリガーが正常に発火しているか検証する',
+      '【Google広告のコンバージョン確認】Google広告管理画面の「コンバージョン」→「測定ステータス」が「有効（最近のコンバージョンを記録）」になっているか確認する',
+      '【テストコンバージョンの実施】実際に問い合わせや購入をテストし、Google広告レポートで翌日に計測されるか確認する',
+    ],
+    comments: {
+      client: `コンバージョン計測の設定を見直したところ、タグの発火に問題があることが判明しました。
+
+現在、広告経由の問い合わせが正確にカウントされていない状態です。この状態では最適化が困難なため、まずタグの修正を優先して対応いたします。
+
+修正完了後、1〜2週間でデータが蓄積され、改めて正確な成果のご報告が可能になります。`,
+      internal: `コンバージョンタグ未発火または重複計測の疑い。GTMのプレビューで確認必須。
+サンクスページのURL変更・リダイレクト有無も確認。自動タグ設定（autotagging）も有効になっているか要チェック。
+修正後は「コンバージョン測定ステータス」が「有効」になるまで監視。`,
+    }
+  },
+
+  r2: {
+    title: '目標コンバージョン単価（tCPA）への移行',
+    subtitle: '手動入札からスマートビディングへ切り替えることで、機械学習によるCV最大化が期待できます。',
+    category: '入札戦略',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '設定15分 / 学習2〜4週',
+    reason: '手動入札ではGoogleのシグナル（ユーザーの過去行動・デバイス・時間帯など）を活用できません。tCPAに移行することで、コンバージョンしやすいユーザーに自動的に入札を集中させることができます。Googleの推奨は過去30日間に最低30件以上（理想50件以上）のCVがある状態での移行です。',
+    steps: [
+      '【CV件数の確認】過去30日間のコンバージョン数を確認。30件未満の場合は「コンバージョン数の最大化」から始めてデータを蓄積する',
+      '【tCPA目標値の設定】過去30日間の実績CPA（総コスト÷CV数）を基準に、最初は±20%以内の目標値を設定する',
+      '【移行手順】Google広告管理画面→キャンペーン→設定→入札→「目標コンバージョン単価」を選択',
+      '【学習期間の管理】移行後2〜4週間は「学習中」ステータスになる。この期間は大きな変更を加えない',
+      '【パフォーマンス監視】4週間後にCV数・CPA・インプレッションシェアを比較して効果を評価する',
+    ],
+    comments: {
+      client: `現在の手動入札をスマートビディング（目標コンバージョン単価）に切り替える施策をご提案します。
+
+Googleの機械学習を活用することで、コンバージョンに繋がりやすいユーザーへの入札を自動的に最適化できます。
+
+切り替え後2〜4週間は学習期間となりますが、その後は安定したパフォーマンスが期待できます。目標CPAは現在の実績値をベースに設定いたします。`,
+      internal: `手動CPC → tCPA移行。Google推奨は過去30日30件以上（理想50件以上）。20件未満は「コンバージョン数の最大化」を先に試す。
+tCPA目標値は実績CPAの±20%以内からスタート。いきなり低い目標値を設定するとインプレッション激減に注意。
+学習期間中はCPA・CVが不安定になることをクライアントに事前説明しておく。`,
+    }
+  },
+
+  r3: {
+    title: 'tCPA入札金額の最適化',
+    subtitle: '目標CPAの設定値を調整することで、CV数とCPAのバランスを改善します。',
+    category: '入札戦略',
+    difficulty: 'low',
+    effect: '★★★☆☆',
+    timeEstimate: '設定5分 / 確認2週間',
+    reason: 'tCPA（目標コンバージョン単価）設定では、目標値が低すぎると入札機会が大幅に減少し、CV数が落ちます。逆に高すぎるとコストが増加します。現在の実績CPAとのギャップを分析し、適切な目標値に調整することが重要です。',
+    steps: [
+      '【現状分析】直近30日のCPA実績を確認。目標CPAとの差異を把握する（例：目標¥3,000、実績¥4,500 → 乖離50%）',
+      '【調整幅の決定】目標CPAを一度に大きく変更せず、10〜20%ずつ段階的に調整する',
+      '【シミュレーション確認】Google広告の「入札シミュレーター」で、目標値変更後のCV予測を確認する',
+      '【目標値変更】管理画面→キャンペーン→設定→入札→目標コンバージョン単価を変更',
+      '【14日後の評価】変更後14日が経過したらCV数・CPA・インプレッションシェアを確認し、さらに調整を検討する',
+    ],
+    comments: {
+      client: `目標コンバージョン単価（tCPA）の設定値を見直し、より現実的な目標値に調整することをご提案します。
+
+現在の目標値と実績値にギャップがあるため、Googleの機械学習が最適な入札ができていない可能性があります。
+
+段階的に調整しながら、CV数とコストのバランスが最も取れる設定を探っていきます。`,
+      internal: `tCPA目標値の乖離確認。目標 vs 実績のギャップが30%超の場合は大幅見直しが必要。
+いきなり大幅変更は学習のリセットを引き起こす可能性があるため10〜20%刻みで調整。
+インプレッションシェア損失（ランク）も合わせて確認し、入札機会損失も把握すること。`,
+    }
+  },
+
+  r4: {
+    title: 'スマートビディングのシグナル強化',
+    subtitle: '顧客データのアップロードやオーディエンスの追加でスマートビディングの精度を向上させます。',
+    category: '入札戦略 / オーディエンス',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜3日',
+    reason: 'スマートビディングは「シグナル」と呼ばれるデータが多いほど精度が上がります。過去の顧客データのアップロード、アナリティクスとの連携、リマーケティングリストの追加などにより、コンバージョンしやすいユーザー像をAIが学習しやすくなります。',
+    steps: [
+      '【Google アナリティクスのリンク確認】Google広告とGA4がリンクされているか確認。リンクされていない場合は設定を行う',
+      '【顧客リストのアップロード】過去の顧客メールアドレスや電話番号をCSVでアップロード（「オーディエンス」→「顧客リスト」）',
+      '【リマーケティングリストの追加】サイト訪問者・カート放棄者などのオーディエンスをキャンペーンに「観察」として追加',
+      '【コンバージョン値の設定】複数のコンバージョンアクションがある場合、価値（重み）を設定して重要なCVを優先させる',
+      '【1ヶ月後のシグナル効果確認】オーディエンスレポートで追加したシグナルがパフォーマンスに影響しているか確認する',
+    ],
+    comments: {
+      client: `スマートビディングの学習精度を高めるため、顧客データの活用とオーディエンス設定の強化をご提案します。
+
+既存顧客リストをGoogleに提供することで、「似た属性のユーザー」に対してより積極的に広告を配信できるようになります。
+
+お客様の顧客データはGoogleが厳格に管理しており、広告配信の最適化にのみ使用されます。`,
+      internal: `スマートビディングシグナル不足の可能性。GA4連携・顧客リスト・RLSAリスト追加を優先実施。
+顧客リストは最低1,000件以上ないとマッチしないため、リスト件数も確認。
+コンバージョン値が複数ある場合はtROASへの移行も検討する。`,
+    }
+  },
+
+  r5: {
+    title: 'ランディングページの改善',
+    subtitle: 'LP（ランディングページ）のUXを改善し、訪問者がコンバージョンしやすい環境を整えます。',
+    category: 'LP改善',
+    difficulty: 'high',
+    effect: '★★★★★',
+    timeEstimate: '1〜2週間',
+    reason: 'CTRが高くてもLPで離脱されると売上に繋がりません。直帰率が70%超、または滞在時間が1分未満の場合はLPに問題がある可能性が高いです。ページ速度・ファーストビューのメッセージ・CTAボタンの位置・信頼性の要素（実績・口コミ）が主な改善ポイントです。',
+    steps: [
+      '【PageSpeed Insightsで速度確認】Googleのツールで表示速度を計測。モバイルスコアが60未満なら画像圧縮・不要JSの削除が必要',
+      '【ファーストビューの見直し】スクロールせずに見える範囲に「誰向けの何のサービスか」と「CTAボタン」を必ず配置する',
+      '【広告文との一致確認】広告で訴求した内容（例：「無料相談」）がLPの上部に明確に記載されているか確認する',
+      '【フォームの簡素化】入力項目が多い場合は最低限（名前・メール・電話）に絞る。ステップフォームも検討する',
+      '【信頼性要素の追加】実績数・受賞歴・お客様の声・ロゴなどを目立つ位置に配置し、安心感を高める',
+    ],
+    comments: {
+      client: `広告のクリックは発生しているものの、ランディングページでの離脱が多い状況です。
+
+ページの表示速度・訴求の明確さ・お問い合わせフォームの使いやすさを改善することで、同じ広告費でより多くのコンバージョンを獲得できるようになります。
+
+LPの改善はすぐに成果が出やすく、費用対効果の高い施策の一つです。`,
+      internal: `LP改善は工数が大きいため、まず「表示速度」「ファーストビュー」「フォーム」の3点に絞って優先度をつける。
+ヒートマップ（Hotjar等）で離脱箇所を特定すると改善精度が上がる。
+LPテスト（A/Bテスト）のために、Google Optimize廃止後（2023年9月終了）はVWOやAB Tasty、Optimizelyが代替として利用可能。`,
+    }
+  },
+
+  r6: {
+    title: '広告文のCTA・訴求力の最適化',
+    subtitle: '広告文の訴求内容を改善し、クリックしたくなるコピーに変更します。',
+    category: '広告クリエイティブ',
+    difficulty: 'low',
+    effect: '★★★☆☆',
+    timeEstimate: '1〜3日',
+    reason: '広告の掲載順位は問題ないのにCTRが低い場合、広告文が競合に比べて魅力に欠ける可能性があります。「なぜ今すぐ行動すべきか」「競合と何が違うか」を明確に伝えるCTA（行動喚起）と独自の訴求（USP）が重要です。',
+    steps: [
+      '【競合広告のリサーチ】検索結果で競合他社の広告を確認し、訴求の差別化ポイントを分析する',
+      '【見出し1の改善】最初の見出し（最大30文字）に「最重要キーワード」と「数字・実績」を入れる（例：「累計1,000社導入」）',
+      '【説明文でCTAを強化】「今すぐ無料相談」「○月末まで初回無料」など緊急性・特典を明示する',
+      '【広告アセットの追加】サイトリンク・コールアウト・構造化スニペット・価格アセットを追加して広告を大きく見せる',
+      '【レスポンシブ検索広告のテスト】見出し3〜5パターン・説明文2〜3パターンを入力しGoogleに最適化を委ねる',
+    ],
+    comments: {
+      client: `広告の表示自体は問題ないため、広告文の訴求内容を改善してクリック率（CTR）を向上させます。
+
+競合他社との差別化ポイントを明確にした広告文と、行動を促す具体的なCTAを組み合わせることで、同じインプレッション数からより多くのクリックが期待できます。`,
+      internal: `CTR改善施策。RSA（レスポンシブ検索広告）で複数バリエーションをテスト。
+広告力スコアが「良好」以上を目指す（見出し候補15個、説明文候補4個の入力を推奨）。
+アセット（旧拡張テキスト広告の追加情報）も未追加なら全種類追加すること。`,
+    }
+  },
+
+  r7: {
+    title: '広告ランク改善と入札単価の見直し',
+    subtitle: '品質スコアの改善と入札戦略の調整で、広告掲載順位を引き上げます。',
+    category: '入札 / 品質スコア',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2週間',
+    reason: '広告ランク（掲載順位）は「入札単価 × 品質スコア × 広告アセットの影響」で決まります。掲載順位が低い場合、入札単価の引き上げだけでなく品質スコアの改善が根本的な解決策です。品質スコアの改善により入札効率が上がることはGoogleも認めており、スコア向上と同時にコスト削減が見込めます（改善幅はアカウント状況により異なります）。',
+    steps: [
+      '【広告ランク損失の確認】「競合他社比較」レポートで「インプレッションシェア損失（ランク）」の比率を確認する',
+      '【品質スコアの確認】キーワードタブで品質スコアを確認。5以下のキーワードを優先的に改善する',
+      '【キーワードと広告文の一致度改善】キーワードを含む見出しを広告文に追加し、広告の関連性を高める',
+      '【一時的な入札単価の引き上げ】品質スコア改善と並行して、上位表示に必要な推奨入札単価を確認し調整する',
+      '【広告アセットの充実】サイトリンク・コールアウト・電話番号アセットを追加して広告ランクを底上げする',
+    ],
+    comments: {
+      client: `広告の掲載順位が低いことがクリック数減少の主な原因と考えられます。
+
+入札単価の調整と広告文の品質改善を組み合わせることで、同じ予算でより上位に表示されるよう改善していきます。
+
+品質スコアの改善は中長期的な施策ですが、コスト効率の向上にも繋がります。`,
+      internal: `広告ランク改善施策。インプレッションシェア損失（ランク）が高い場合は入札単価の引き上げより先に品質スコア確認。
+「推奨入札単価」列を追加して現在の入札との乖離を確認する。
+キーワードの挿入機能（{keyword:}）の活用も検討する。`,
+    }
+  },
+
+  r8: {
+    title: '広告文の訴求力・差別化強化',
+    subtitle: '掲載順位はいいのにCTRが低い場合は、広告文のコピーを抜本的に見直します。',
+    category: '広告クリエイティブ',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '1〜3日',
+    reason: '検索結果で上位表示されていても、競合他社の広告の方が魅力的であればユーザーは競合をクリックします。業界平均CTRを大きく下回る場合（テキスト広告で一般的に3〜5%以下）は、広告コピーの抜本的な見直しが必要です。',
+    steps: [
+      '【業界ベンチマークとの比較】Google広告のベンチマーク（業界別CTR）と現状を比較してギャップを把握する',
+      '【競合広告の分析】「オークションインサイト」でどの競合に負けているか確認し、その広告文を研究する',
+      '【感情的・論理的訴求の追加】数字による実績（「98%満足」「導入企業500社超」）や限定感（「今月限定」）を盛り込む',
+      '【ネガティブな感情への訴求】問題提起型の見出し（「〇〇でお困りでは？」「解決できない△△」）でユーザーの共感を得る',
+      '【RSAのピン止め機能活用】最も効果的な見出しを「見出し1にピン止め」して常に表示させる',
+    ],
+    comments: {
+      client: `広告の掲載順位は良好なのに、クリック率が期待値を下回っています。
+
+競合他社の広告と比較したうえで、ユーザーにとってより魅力的な訴求に広告文を刷新します。数字の活用や、ユーザーの悩みに直接答えるコピーを採用することでCTR改善を目指します。`,
+      internal: `CTR低下の主因が広告文にある場合。RSAの「広告の有効性」スコアを確認（「良好」以上が目標）。
+AB的にバリエーションを入れてGoogleに最適化を委ねる方法が有効。見出し候補は15個入力が推奨。
+「オークションインサイト」で競合の出現率を確認し、強い競合のコピー戦略を参考にする。`,
+    }
+  },
+
+  r9: {
+    title: 'キーワードの追加とマッチタイプ最適化',
+    subtitle: 'リーチを広げるためのキーワード拡張とマッチタイプの見直しを行います。',
+    category: 'キーワード',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜3日',
+    reason: '予算が余っているのにクリックが少ない場合、登録しているキーワードの検索ボリュームが少ないか、マッチタイプが厳しすぎる（完全一致のみなど）可能性があります。Googleキーワードプランナーで関連キーワードを探し、インテントに合ったキーワードを追加することでリーチを拡大できます。',
+    steps: [
+      '【キーワードプランナーで調査】Google広告の「ツール」→「キーワードプランナー」で現在のキーワードに関連する候補を確認する',
+      '【検索語句レポートの確認】「検索語句」タブで実際に広告が表示された検索語句を確認。有望なものをキーワードに追加する',
+      '【マッチタイプの見直し】完全一致のみのキーワードはフレーズ一致も追加して、関連する検索にも対応できるようにする',
+      '【ロングテールキーワードの追加】「〇〇 比較」「〇〇 料金」「〇〇 おすすめ」など具体的な検索意図を持つキーワードを追加する',
+      '【除外キーワードの設定】追加したキーワードで不要な検索語句が混入しないよう、除外キーワードも同時に整備する',
+    ],
+    comments: {
+      client: `現在の予算に対してキーワードのリーチが不足している状況です。
+
+関連するキーワードを追加し、より幅広い検索に対して広告を表示させることでクリック数の増加を図ります。ただし、品質の高いトラフィックを維持するため、除外キーワードの設定も同時に行います。`,
+      internal: `キーワード不足によるインプレッション・クリック不足。キーワードプランナーで月間検索ボリューム100以上のキーワードを優先的に追加。
+完全一致からフレーズ一致への変更は慎重に。まず「観察」で追加して影響を見てから変更。
+「検索語句レポート」に有望なキーワードがあれば追加必須。`,
+    }
+  },
+
+  r10: {
+    title: '予算配分とキャンペーン構造の最適化',
+    subtitle: '予算不足を解消するか、限られた予算を最も成果の出るキャンペーンに集中させます。',
+    category: '予算 / キャンペーン構造',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2日',
+    reason: '予算を使い切っているのにクリックが足りない場合、予算の増額か既存予算の再配分が必要です。CPAの良いキャンペーン・広告グループに予算を集中させ、パフォーマンスの低いものの予算を削減することで、同じ予算でより多くの成果を得られます。',
+    steps: [
+      '【パフォーマンス別の仕分け】キャンペーン・広告グループごとにCV数・CPAを確認し、「高パフォーマンス」「低パフォーマンス」に分類する',
+      '【インプレッションシェア損失（予算）の確認】「競合他社比較」でどのキャンペーンが予算不足で機会を失っているか確認する',
+      '【予算の再配分】低パフォーマンスキャンペーンの予算を削減し、高パフォーマンスキャンペーンに移す',
+      '【共有予算の活用検討】複数キャンペーンで共有予算を設定し、自動的に最適なキャンペーンに予算が流れるようにする',
+      '【予算増額の提案準備】増額することでどれくらいのCV増加が見込まれるかをシミュレーターで試算してクライアントに提示する',
+    ],
+    comments: {
+      client: `現在、予算上限によって広告の表示機会が制限されています。
+
+特に成果の良いキャンペーンへの予算集中と、全体の予算配分の見直しをご提案します。シミュレーションでは、予算を〇%増やすことで月間コンバージョン数が約〇件増加する見込みです。`,
+      internal: `予算不足によるインプレッション損失。「インプレッションシェア損失（予算）」が高いキャンペーンを特定。
+共有予算は管理が複雑になるため、基本は個別予算で管理。増額提案の際はシミュレーターのデータを添付する。
+月次予算の消化ペースも確認（月初に使いすぎていないか）。`,
+    }
+  },
+
+  r11: {
+    title: '品質スコア総合改善によるCPC削減',
+    subtitle: 'キーワード・広告文・LPの三位一体の改善で品質スコアを引き上げ、CPCを下げます。',
+    category: '品質スコア',
+    difficulty: 'high',
+    effect: '★★★★★',
+    timeEstimate: '2〜4週間',
+    reason: '品質スコアが低い（5以下）と、同じ掲載順位を維持するために競合より高いCPCを支払わなければなりません。品質スコアの改善はCPCの削減と広告ランクの向上を同時にもたらすため、最も費用対効果の高い施策の一つです（改善幅はキーワード・業種・競合状況により異なります）。',
+    steps: [
+      '【品質スコアの内訳確認】キーワードの品質スコアにカーソルを合わせ、3つの構成指標（広告の関連性・ランディングページの利便性・予想CTR）のどれが低いか特定する',
+      '【広告グループの細分化】1広告グループに複数テーマのキーワードが混在している場合、テーマごとに分割して関連性を高める',
+      '【キーワードを含む広告文作成】各広告グループのメインキーワードを広告の見出し1に含めてスコアを改善する',
+      '【LPコンテンツの最適化】広告のキーワードがLPのタイトル・H1・本文に含まれているか確認・追加する',
+      '【4週間後の再測定】品質スコアは変動に時間がかかるため、4週間後に再測定して改善を確認する',
+    ],
+    comments: {
+      client: `CPCが高い主な原因として、品質スコアの低さが挙げられます。
+
+品質スコアを改善することで、広告のクリック単価を下げながら掲載順位を維持または向上させることができます。改善には2〜4週間かかりますが、長期的なコスト削減に繋がる最も重要な施策です。`,
+      internal: `品質スコア低下によるCPC高騰。「広告の関連性・ランディングページの利便性・予想CTR」のうち低いものを特定して優先的に対処。
+広告グループの細分化（SKAG: Single Keyword Ad Group）は工数がかかるが最も効果的。
+品質スコアのhistorical scoreが確認できるならトレンドも把握する。`,
+    }
+  },
+
+  r12: {
+    title: '入札戦略の見直しと競合分析',
+    subtitle: '競争激化市場では入札戦略の切り替えとキーワードポートフォリオの見直しが有効です。',
+    category: '入札戦略',
+    difficulty: 'mid',
+    effect: '★★★☆☆',
+    timeEstimate: '1週間',
+    reason: '品質スコアが高いにもかかわらずCPCが高い場合、市場全体の競争激化が原因です。この場合、入札戦略をtCPA（目標コンバージョン単価）やtROAS（目標広告費用対効果）に移行し、CVに繋がりやすい入札機会にのみ投資する選択的な戦略が効果的です。',
+    steps: [
+      '【オークションインサイト確認】競合他社の出現率・上位掲載率を確認し、どの競合にCPCを押し上げられているか特定する',
+      '【CPCが高いキーワードの精査】CPCが高いキーワードのCVRも確認。CVRが高ければ許容範囲内か判断する',
+      '【スマートビディングへの移行検討】手動CPC / eCPCの場合、tCPAへ移行して成果の出る入札のみに絞り込む',
+      '【除外キーワードの整備】競合他社名・無関係なクエリへの入札を除外してCPC無駄を削減する',
+      '【入札調整で高コストセグメントを制御】モバイル・特定の時間帯でCPCが高くCVRが低い場合、入札調整で制御する',
+    ],
+    comments: {
+      client: `競合他社の入札が激化しており、CPCが上昇している状況です。
+
+入札戦略の見直しと、コンバージョンに繋がりにくいクリックへの支出を削減することで、同じ予算でより効率的な運用を目指します。`,
+      internal: `競合激化によるCPC上昇。オークションインサイトで主要競合を特定し、その強み・弱みを分析。
+ポートフォリオ入札戦略（複数キャンペーンで目標CPAを共有）も選択肢として検討。
+CPCが高くてもCVRも高い「優良高CPC」キーワードは削らないよう注意。`,
+    }
+  },
+
+  r13: {
+    title: '低パフォーマンスキーワードの最適化',
+    subtitle: 'CPAの高いキーワードを特定し、停止・入札調整・マッチタイプ変更で無駄を排除します。',
+    category: 'キーワード最適化',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '半日〜1日',
+    reason: '特定のキーワードのCPAが極端に高い場合、そのキーワードへの投資を削減するだけで全体のCPAを大幅改善できます。パレートの法則的に、全コストの20%を占める少数のキーワードが80%のコスト無駄を生み出していることが多いです。',
+    steps: [
+      '【高CPA/低CV率キーワードの特定】過去90日のデータで、コスト上位20%かつCV数が少ないキーワードをリストアップする',
+      '【コンバージョン有無で判断】コスト上位で一件もCVがないキーワードはまず一時停止を検討する',
+      '【入札単価の引き下げ】CVはあるがCPAが目標の2倍超のキーワードは入札を20〜30%引き下げる',
+      '【マッチタイプの変更】フレーズ一致や部分一致で不要クエリが混入している場合、完全一致に変更するか除外キーワードを追加する',
+      '【除外キーワードリストの整備】検索語句レポートで不要な検索語句を確認し、ネガティブリストに追加する',
+    ],
+    comments: {
+      client: `特定のキーワードがCPAを押し上げている状況が確認されました。
+
+パフォーマンスの低いキーワードへの投資を削減し、成果の出るキーワードに予算を集中させることで、全体のCPAを改善します。定期的な見直しにより継続的なコスト最適化を進めます。`,
+      internal: `高CPAキーワードの特定と整理。「コスト ÷ CV数」でCPAを算出し、目標CPAの2倍超を「要検討」、3倍超を「一時停止検討」とする基準で整理。
+停止前に十分なデータ期間（最低30日、CV数30件以上）があるか確認してから判断する。
+除外キーワードは完全一致と部分一致を使い分ける。`,
+    }
+  },
+
+  r14: {
+    title: 'オーディエンスターゲティングの精緻化',
+    subtitle: 'ターゲティング設定を見直し、コンバージョン確率の高いユーザーに広告を絞り込みます。',
+    category: 'ターゲティング',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜3日',
+    reason: '全体的にCPAが高い場合、広告が「転換しにくいユーザー」に多く届いている可能性があります。デバイス・時間帯・地域・オーディエンス属性などでデータを分析し、CVRが高いセグメントに入札を集中させることで効率を改善できます。',
+    steps: [
+      '【セグメント別CPAの分析】「セグメント」で「デバイス」「時間帯」「曜日」「地域」別にCPA・CVRを確認する',
+      '【低パフォーマンスセグメントの入札調整】CVRが低いデバイス（例：モバイル）の入札を-30〜-50%に調整する',
+      '【地域ターゲティングの見直し】成果が出ていない地域を除外、または入札を大幅に下げる',
+      '【時間帯・曜日の入札調整】CVRが高い時間帯の入札を引き上げ、深夜など低CVR時間帯を下げる（スケジュール配信も検討）',
+      '【オーディエンス観察の追加】リマーケティストリストや類似オーディエンスを「観察」として追加し、高CVオーディエンスの入札を引き上げる',
+    ],
+    comments: {
+      client: `デバイス・時間帯・地域などの切り口でデータを分析したところ、特定のセグメントでCPAが高い傾向が確認されました。
+
+成果の出やすい時間帯・デバイス・地域に広告配信を集中させることで、予算効率を大幅に改善できます。`,
+      internal: `ターゲティング精緻化施策。セグメント別分析は「過去90日」「コンバージョンデータ30件以上」のセグメントのみ判断材料にする（データ不足で誤判断しないよう注意）。
+地域除外より入札調整（-〇%）の方がリスクが低い。スマートビディング使用時は入札調整が無効になる場合があるため要確認。`,
+    }
+  },
+
+  r15: {
+    title: '広告文とキーワードの整合性改善',
+    subtitle: '広告の関連性スコアを改善するため、キーワードと広告文の紐付けを最適化します。',
+    category: '品質スコア / 広告関連性',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2日',
+    reason: '「広告の関連性」が低い主な原因は、広告グループ内のキーワードと広告文の内容が一致していないことです。1つの広告グループに異なるテーマのキーワードが混在していたり、広告文にキーワードが含まれていない場合に起こります。',
+    steps: [
+      '【広告グループの確認】1広告グループに5テーマ以上のキーワードが混在していれば、テーマ別に分割する',
+      '【広告文へのキーワード挿入】各広告グループのメインキーワードを広告の見出し1に含める（例：「リフォーム 見積もり」→見出し「リフォーム見積もりは当社へ」）',
+      '【動的キーワード挿入の活用】見出しに {keyword:デフォルト値} を使って検索語句を自動的に広告に反映させる',
+      '【広告グループのテーマ統一】各広告グループが単一のテーマ（サービス・商品・課題）に絞られているか確認する',
+      '【4週間後の品質スコア確認】「広告の関連性」が「平均的」→「平均より上」に改善しているか確認する',
+    ],
+    comments: {
+      client: `品質スコアの中でも「広告の関連性」が低い状態です。
+
+ユーザーが検索したキーワードと広告文の内容を一致させることで、スコアの改善とともにクリック率の向上も期待できます。広告グループの整理と広告文の見直しを進めます。`,
+      internal: `広告の関連性スコア改善施策。SKAG（1キーワード1広告グループ）が理想だが工数大。まずテーマが混在している広告グループを分割する。
+動的キーワード挿入（DKI）は使いやすいが、誤った語句が挿入されることがあるため除外KWと合わせて使う。
+RSA（レスポンシブ検索広告）では広告の有効性スコアも確認する。`,
+    }
+  },
+
+  r16: {
+    title: 'ランディングページの利便性・関連性向上',
+    subtitle: 'LPのコンテンツ・速度・UXを改善し、品質スコアの「ランディングページの利便性」を改善します。',
+    category: '品質スコア / LP改善',
+    difficulty: 'high',
+    effect: '★★★★★',
+    timeEstimate: '1〜2週間',
+    reason: 'Googleはランディングページの品質をユーザー体験（ページ速度・コンテンツの関連性・ナビゲーションのしやすさ）で評価します。この指標が低いとCPCが上昇し、掲載順位も下がります。LPの改善は品質スコアと実際のCVRの両方を改善する二重の効果があります。',
+    steps: [
+      '【ページ速度の測定と改善】PageSpeed Insightsでスコア計測。モバイル60未満なら画像圧縮・キャッシュ設定・遅延読み込みを実施する',
+      '【キーワードとLPコンテンツの一致確認】広告のキーワードがLPのH1タグ・タイトル・本文に含まれているか確認・追加する',
+      '【モバイル最適化の確認】スマートフォンでLPを表示し、フォントサイズ・ボタンのタップしやすさ・横スクロールがないか確認する',
+      '【ポップアップ・インタースティシャルの削除】ページ読み込み直後にポップアップが出る場合はGoogleの評価が下がるため削除する',
+      '【関連性のあるコンテンツを追加】広告で訴求しているサービス・商品の詳細情報・FAQ・料金表をLPに追加する',
+    ],
+    comments: {
+      client: `品質スコアの「ランディングページの利便性」が低い状態です。
+
+ページの表示速度改善とコンテンツの充実化により、Googleからの評価を高めます。これによりクリック単価の削減と広告掲載順位の向上が期待できます。`,
+      internal: `LPの利便性スコア改善。PageSpeed InsightsのLCP（最大コンテンツの描画）・INP（次のペイントまでのインタラクション）・CLSのCore Web Vitalsも確認（※FIDは2024年3月にINPへ置き換え）。
+Googleがポップアップに厳しいため、ページロード直後のポップアップは必ず削除。
+AMP対応でさらにスコアが上がる場合があるが工数大。まず速度改善を優先。`,
+    }
+  },
+
+  r17: {
+    title: '広告テストによる予想CTR改善',
+    subtitle: '複数の広告バリエーションをテストし、クリックされやすい広告文を見つけます。',
+    category: '品質スコア / CTR改善',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '設定1日 / 結果確認2〜4週',
+    reason: '「予想CTR」が低い場合、現在の広告文がユーザーにとって魅力的でないことをGoogleのシステムが評価しています。RSA（レスポンシブ検索広告）で複数の見出し・説明文のバリエーションを入力し、自動的に最も効果的な組み合わせが選ばれるようにすることが最も効率的な改善方法です。',
+    steps: [
+      '【RSAの広告バリエーション充実】見出しを15個（最大）、説明文を4個（最大）入力する。特に最初の3〜5個の見出しを充実させる',
+      '【数字・具体性のある見出しを追加】「95%の顧客が満足」「最短翌日対応」「〇〇業界シェアNo.1」など具体的な数字を入れた見出しを作成する',
+      '【問題解決型と感情訴求型を混在させる】「悩みの解決」「ベネフィット訴求」「実績・信頼」「緊急性」の4タイプの見出しを各複数用意する',
+      '【広告バリエーション機能でABテスト】「下書きとテスト」→「広告バリエーション」で現行広告と新広告のCTRを比較する',
+      '【2〜4週間後に高パフォーマンス見出しを特定】レポートで各見出しの「インプレッション数」と「CTR」を確認し、効果的なものを優先する',
+    ],
+    comments: {
+      client: `広告のクリック率（CTR）が業界平均を下回っており、品質スコアにも影響しています。
+
+複数の広告バリエーションをテストすることで、ユーザーに最もクリックされやすい広告文を発見します。テスト期間は約2〜4週間で、その後データに基づいた最適な広告に移行します。`,
+      internal: `予想CTR改善のための広告テスト。RSAの「広告の有効性」が「低い」「良好」の場合は見出し数・説明文数の追加が先。
+ピン止め機能で「必ずここに表示したい見出し」を固定しつつ、残りはGoogle最適化に任せる手法が効率的。
+広告バリエーション機能（Draft & Experiments）でA/Bテストを設定するとデータが比較しやすい。`,
+    }
+  },
+
+  r19: {
+    title: 'キーワード拡張とマッチタイプの多様化',
+    subtitle: '検索ボリュームが少ない場合は、関連キーワードの追加とマッチタイプ変更でリーチを広げます。',
+    category: 'キーワード',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2日',
+    reason: '完全一致キーワードのみ、または検索ボリュームの低いキーワードのみの場合、広告が表示される機会は極めて限られます。フレーズ一致や検索語句レポートを活用して、ユーザーが実際に使う検索語句をカバーするキーワード体系を構築することが重要です。',
+    steps: [
+      '【キーワードプランナーで拡張候補を調査】「既存キーワードからのアイデア」機能で、関連キーワードと月間検索ボリュームを確認する',
+      '【フレーズ一致の追加】完全一致のみのキーワードに対して同じキーワードのフレーズ一致バージョンを追加し、関連検索をカバーする',
+      '【ロングテールキーワードの追加】「〇〇 おすすめ」「〇〇 料金 安い」「〇〇 比較」など購入意図の高い長い検索フレーズを追加する',
+      '【競合ブランドキーワードの検討】競合他社の社名キーワードへの入札（競合キャンペーン）を検討する（別キャンペーンで管理）',
+      '【検索語句レポートの継続監視】追加後1〜2週間で検索語句レポートを確認し、不要な語句は除外キーワードに追加する',
+    ],
+    comments: {
+      client: `インプレッションが少ない主な原因として、登録キーワードの検索ボリューム不足が挙げられます。
+
+関連するキーワードを追加し、お客様がどのような言葉で検索しているかをより幅広くカバーすることで、広告の表示機会を増やします。`,
+      internal: `キーワード不足によるインプレッション損失。競合のキーワード調査にはSEMrushやAhrefsも活用可（有料ツール）。
+フレーズ一致追加後は検索語句レポートを毎週確認し、ブランドセーフティと無関係KWの除外を徹底。
+ボリュームが大きすぎるキーワードは別広告グループで管理すること。`,
+    }
+  },
+
+  r20: {
+    title: '除外キーワードの見直しと緩和',
+    subtitle: '過剰な除外設定を見直し、本来届くべきユーザーへの配信を回復させます。',
+    category: 'キーワード / 除外設定',
+    difficulty: 'low',
+    effect: '★★★☆☆',
+    timeEstimate: '半日',
+    reason: '除外キーワードを設定しすぎると、関連する検索語句まで除外してしまい、インプレッションが大幅に減少します。特に「完全一致」ではなく「フレーズ一致」や「部分一致」の除外キーワードは、予想以上に広い範囲を除外している可能性があります。',
+    steps: [
+      '【除外キーワードリストの確認】キャンペーン→キーワード→除外キーワードタブで全ての除外キーワードを確認する',
+      '【除外マッチタイプの確認】「フレーズ一致」除外でブロードに除外されすぎていないか、「完全一致」への変更を検討する',
+      '【共有除外リストの確認】アカウントレベルの共有除外リストに不要なキーワードが含まれていないか確認する',
+      '【除外前後の比較】問題のある除外KWを一時的に解除し、検索語句レポートでどんな検索が戻ってくるか確認する',
+      '【除外リストの再整備】本当に除外すべきキーワード（競合ブランド名・無関係な業界用語）だけを残し、過剰なものは削除する',
+    ],
+    comments: {
+      client: `除外キーワードの設定が厳しすぎるため、本来広告を届けるべきユーザーへの表示が制限されています。
+
+除外設定を見直し、関連する検索に対して広告が適切に表示されるよう調整します。同時に、本当に必要な除外設定は維持して広告品質は確保します。`,
+      internal: `除外KWの過剰設定によるインプレッション損失。フレーズ一致除外が意図せず広い範囲をブロックしているケースが多い。
+除外KWを削除する前に「検索語句レポート」でその除外によって防げていた不要クエリを確認し、誤って削除しないようにする。
+アカウントレベルの除外リスト（共有リスト）の確認を忘れずに。`,
+    }
+  },
+
+  r21: {
+    title: '予算増額と入札効率化による配信拡大',
+    subtitle: '予算不足を解消しながら、無駄なコストを削減して実質的なリーチを最大化します。',
+    category: '予算 / 配信最適化',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜3日',
+    reason: 'インプレッションシェア損失（予算）が高い場合、予算の上限によって配信が制限されています。単純な予算増額と同時に、現在の予算内での無駄なコスト（低CVRキーワード・効果の薄い時間帯への配信）を削減することで、実質的な配信効率を向上させられます。',
+    steps: [
+      '【インプレッションシェア損失（予算）の確認】「競合他社比較」レポートで予算による損失率を確認する（20%超が目安）',
+      '【予算シミュレーターで効果試算】「予算シミュレーター」で予算増額時のCV増加予測を確認し、ROI計算の根拠とする',
+      '【無駄なコストの削減】高CPA・低CVRのキーワードや時間帯の入札を下げ、浮いた予算を効果的なセグメントに回す',
+      '【予算増額の提案と実施】シミュレーターのデータを根拠にクライアントに予算増額を提案。承認後に実施する',
+      '【増額後のパフォーマンス監視】増額後1週間でインプレッション・クリック・CVの変化をモニタリングする',
+    ],
+    comments: {
+      client: `現在、1日の予算の上限に達したタイミングで広告の配信が止まっており、インプレッション機会を損失しています。
+
+予算の最適化と必要に応じた増額により、より多くの潜在顧客に広告を届けることができます。シミュレーションでは、予算を〇〇%増加させることで月間コンバージョンが約〇件増加する見込みです。`,
+      internal: `予算不足によるインプレッション損失。まず現状予算内の無駄（低CVRKW・深夜帯など）を削減してから増額検討。
+予算シミュレーターの数字は楽観的すぎる場合があるため、クライアントへの提示時は「あくまで予測値」と明示。
+増額後は日次でインプレッション・CTR・CVを確認し、想定通りの改善が出ているか早期に確認。`,
+    }
+  },
+
+  r22: {
+    title: '動的検索広告（DSA）の導入',
+    subtitle: 'サイトの全ページを自動でスキャンし、手動では拾えない検索クエリにも広告を表示します。',
+    category: 'キャンペーン種別 / リーチ拡大',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '設定2〜3時間 / 効果確認2週間',
+    reason: '手動キーワードでは網羅しきれない「ロングテールの検索」に対して、GoogleがサイトのURLとコンテンツを自動で読み取り、適切な広告見出しを生成して表示します。既存キャンペーンの補完として運用することで、インプレッションを10〜30%増やせるケースが多いです。',
+    steps: [
+      '【新規キャンペーン作成】Google広告で新しいキャンペーンを作成→「検索」→広告グループタイプで「動的」を選択する',
+      '【ターゲットのURL範囲を設定】サイト全体を対象にするか、特定カテゴリページのみに絞るかを「動的広告ターゲット」で設定する',
+      '【説明文のみ作成】DSAでは見出しはGoogle自動生成。説明文（2行）だけを作成し、サービスの強みやCTAを記載する',
+      '【除外URLの設定】採用ページ・ログインページ・プライバシーポリシーなどをDSAのターゲットから除外する',
+      '【検索語句レポートで発掘】2週間後に検索語句レポートを確認し、有望なクエリを手動キャンペーンのキーワードに追加する',
+    ],
+    comments: {
+      client: `現在の手動キーワードでは拾えていない検索クエリに対して、動的検索広告（DSA）を導入することをご提案します。
+
+GoogleがサイトのコンテンツをAIで読み取り、関連性の高い検索に自動で広告を表示します。新しいキーワードの発掘にも活用でき、既存キャンペーンを補完する形でインプレッション増加が期待できます。`,
+      internal: `DSA導入施策。既存の手動キャンペーンとは別キャンペーンで運用。重複を防ぐため、手動KWを「完全一致」でDSAキャンペーンの除外KWに追加する。
+ページフィードを使った「特定URLリスト」へのDSAも精度が高い。まずサイト全体→絞り込みの順で試す。`,
+    }
+  },
+
+  r23: {
+    title: '広告アセット（拡張機能）の完全活用',
+    subtitle: '未設定のアセットを追加して広告の表示面積を広げ、CTRとクリック数を改善します。',
+    category: '広告クリエイティブ / アセット',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2時間',
+    reason: '広告アセット（旧：広告表示オプション）を追加すると、広告の縦幅が大きくなり視認性が上がります。アセット設定はCTR向上・広告ランク改善の両方に寄与し、設定コストが低い割に効果が高い施策です。GoogleはアセットをAd Rankの計算要素に含めており、未設定の場合は掲載順位でも不利になります（CTR改善幅は業種・競合状況により異なります）。',
+    steps: [
+      '【現在の設定状況確認】Google広告→「アセット」タブで現在設定済みのアセット種類と掲載率を確認する',
+      '【サイトリンクを追加】主要ページへのリンク（料金・事例・無料相談など）を最低4つ追加。各サイトリンクに説明文2行も入力する',
+      '【コールアウトを追加】サービスの特徴（「24時間対応」「業界最安値保証」「無料見積もり」など）を10個以上入力する',
+      '【構造化スニペットを追加】サービスカテゴリ・対応エリア・商品ラインナップをヘッダー付きで追加する',
+      '【電話番号・住所・価格アセットを追加】業種に合ったアセットを追加。電話番号は通話計測と連携させるとCV計測精度も上がる',
+    ],
+    comments: {
+      client: `広告アセット（拡張情報）の設定が不十分なため、広告の表示面積が競合より小さくなっています。
+
+サイトリンク・コールアウト・電話番号などのアセットをすべて設定することで、同じ入札単価でより多くのクリックを獲得できるようになります。設定工数も少なく、即効性が高い施策です。`,
+      internal: `アセット未設定による機会損失。「アセット」タブのパフォーマンス評価（「良好」「学習中」「低い」）も確認し、評価の低いアセットは差し替える。
+アセットはキャンペーンレベル・広告グループレベル両方に設定可能。まずアカウントレベルで共通設定→個別に上書きする形が効率的。`,
+    }
+  },
+
+  r24: {
+    title: 'RLSA（検索広告向けリマーケティング）の設定',
+    subtitle: 'サイト訪問者・カート放棄者に対して、より積極的な入札と専用広告文で再アプローチします。',
+    category: 'オーディエンス / リマーケティング',
+    difficulty: 'mid',
+    effect: '★★★★★',
+    timeEstimate: '1〜2日',
+    reason: '一度サイトを訪れたユーザーは、未訪問ユーザーと比べてコンバージョン率が2〜5倍高い傾向があります。RLSAを使ってこのユーザー層への入札を引き上げ、専用の広告文（「前回ご覧いただいた〇〇は今だけ▲▲」）を表示することで、費用対効果の高いCVを増やせます。',
+    steps: [
+      '【Googleタグの設置確認】リマーケティングタグ（またはGA4連携）がサイト全ページに設置されているか確認する',
+      '【オーディエンスリストの作成】Google広告→「ツール」→「オーディエンスマネージャー」でリスト作成。「全訪問者（30日）」「商品/サービスページ訪問者」「お問い合わせページ訪問者（未CV）」の3リストを作る',
+      '【キャンペーンにオーディエンスを追加】既存キャンペーンの「オーディエンス」タブ→「絞り込み」または「観察」で上記リストを追加する',
+      '【入札調整の設定】「全訪問者」は+20〜30%、「商品ページ訪問者（未CV）」は+50%など、リストの質に応じて入札を引き上げる',
+      '【専用広告文の作成（任意）】RLSAリストに対して「再訪問ありがとうございます。今なら〇〇」など専用のカスタマイズ広告文を作成する',
+    ],
+    comments: {
+      client: `一度サイトを訪れたユーザーへの再アプローチ（RLSA）の設定をご提案します。
+
+検討中のユーザーに対して、より積極的に広告を表示・訴求することでコンバージョン率の向上が期待できます。初回訪問ユーザーと比較して3〜5倍のCVR改善が見込まれるケースも多い、費用対効果の高い施策です。`,
+      internal: `RLSA設定施策。検索広告でのRLSAはリストが最低1,000人以上（ディスプレイは100人）必要なため、まずリスト人数を確認。
+「観察」モードで追加してデータを集めてから「絞り込み」に変更するアプローチが安全。
+GA4連携オーディエンスを使うと「3ページ以上閲覧」「30秒以上滞在」など高精度なリスト作成が可能。`,
+    }
+  },
+
+  r25: {
+    title: '時間帯・デバイス・地域別の入札最適化',
+    subtitle: 'セグメント別のパフォーマンスデータに基づき、入札調整で無駄なコストを削減します。',
+    category: '入札調整 / ターゲティング',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '半日〜1日',
+    reason: '同じキーワードでも「深夜のスマホ閲覧」と「平日昼のPC検索」ではCVRが大きく異なります。セグメント別にCPA・CVRを分析して入札を調整するだけで、同じ予算でCPAを10〜20%改善できるケースがよくあります。設定難易度が低く即効性が高い施策です。',
+    steps: [
+      '【セグメント別データの確認】「セグメント」機能で「デバイス」「時間帯」「曜日」「地域」ごとのクリック数・CV数・CPAを確認する（過去90日・CV30件以上のデータが必要）',
+      '【デバイス別入札調整】スマホでCVRが低い場合は-20〜-50%、高い場合は+10〜30%に設定。管理画面→キャンペーン→設定→デバイス',
+      '【時間帯スケジュールの設定】CVが集中する時間帯（例：平日10〜17時）の入札を+15〜20%引き上げ。深夜・早朝は-30〜-50%または広告配信を停止',
+      '【地域別入札調整】成果の出ていない都道府県・地域の入札を下げる、または除外する。高CVR地域は引き上げる',
+      '【月次で再調整】季節・キャンペーンによってパターンが変わるため、月1回はセグメントデータを確認して調整を見直す',
+    ],
+    comments: {
+      client: `時間帯・デバイス・地域別にパフォーマンスを分析したところ、特定のセグメントでコストが無駄になっていることが確認されました。
+
+各セグメントへの入札を最適化することで、同じ予算をより成果の出やすい条件に集中させます。設定変更後、2〜4週間でCPAの改善が期待できます。`,
+      internal: `入札調整施策。スマートビディング（tCPA・tROAS）使用時はデバイス・時間帯の入札調整が無効になる場合があるため、まず入札戦略を確認。
+手動またはeCPCの場合のみ有効。データが少ない（CV5件未満のセグメント）は判断しないこと。`,
+    }
+  },
+
+  r27: {
+    title: 'マイクロコンバージョンの設定と活用',
+    subtitle: '最終CVの前段階の行動も計測し、スマートビディングの学習データと最適化精度を高めます。',
+    category: '計測・トラッキング / 入札戦略',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2日',
+    reason: 'コンバージョン数が月30件未満の場合、スマートビディングの学習データが不足して精度が下がります。「資料DL」「動画視聴」「特定ページ閲覧」などのマイクロコンバージョンを設定することで学習データを増やし、最終CVにより近いユーザーへの配信精度が上がります。',
+    steps: [
+      '【マイクロCVの候補リストアップ】最終CVへの導線上にある行動を洗い出す（例：料金ページ閲覧・電話番号クリック・チャット開始・動画再生50%）',
+      '【GA4でイベント設定】Google Analytics 4でマイクロCVに相当するイベントを設定する（GTMで管理すると効率的）',
+      '【Google広告にインポート】GA4のイベントをGoogle広告にインポート。「コンバージョンアクション」で「主要でないコンバージョン」として追加する',
+      '【コンバージョン値の設定】最終CVを100とした場合の相対的な価値を各マイクロCVに設定（例：資料DL=30、料金ページ=10）',
+      '【tROASへの移行検討】コンバージョン値が設定できたら、tCPAから目標広告費用対効果（tROAS）に移行して価値最大化を図る',
+    ],
+    comments: {
+      client: `現在、最終的なお問い合わせのみを計測していますが、そこに至るまでの行動（資料ダウンロード・料金ページ閲覧など）もコンバージョンとして計測することをご提案します。
+
+計測データが増えることでGoogleの機械学習精度が上がり、成約に近いユーザーへの配信が最適化されます。`,
+      internal: `マイクロCV設定施策。「主要なコンバージョン」「主要でないコンバージョン」の設定に注意。マイクロCVを誤って「主要」に設定するとスマートビディングの最適化先が変わってしまう。
+コンバージョン値の設定はtROAS移行の前提として必須。GA4との連携は「リンク済み」であることを先に確認。`,
+    }
+  },
+
+  r28: {
+    title: 'ブランドキャンペーンの分離と強化',
+    subtitle: '自社ブランド名キーワードを専用キャンペーンに切り出し、予算・入札・広告文を最適化します。',
+    category: 'キャンペーン構造',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '半日〜1日',
+    reason: 'ブランドキーワード（自社名・サービス名）は品質スコアが高く、CPCが安い上にCVRも高い優良キーワードです。一般キーワードと混在させると予算配分の管理が難しくなり、ブランド流入の機会損失が起きます。分離することで、ブランドCVを守りつつ一般CVを最大化する構造を作れます。',
+    steps: [
+      '【ブランドKWの特定】検索語句レポートで自社ブランド名・商品名を含む検索を抽出し、リストアップする',
+      '【ブランド専用キャンペーン作成】「ブランドキャンペーン」を新規作成し、ブランドKWを完全一致・フレーズ一致で登録する',
+      '【一般キャンペーンからブランドKWを除外】既存の一般キャンペーンにブランド名を完全一致で除外KWとして追加し、重複を防ぐ',
+      '【ブランドキャンペーンの予算設定】ブランド検索は需要が限られるため、実績コストの1.2倍程度の日予算を設定する',
+      '【ブランド広告文の作成】ブランド検索者向けに「公式サイト」「最新情報はこちら」など安心感を与える広告文を作成する',
+    ],
+    comments: {
+      client: `自社ブランド名での検索に対する広告を、一般キーワードと分離した専用キャンペーンで管理することをご提案します。
+
+ブランドキャンペーンを分離することで、競合他社による自社ブランド名への出稿を防ぎながら、一般キーワードへの予算をより効率よく配分できるようになります。`,
+      internal: `ブランドキャンペーン分離施策。分離後は一般キャンペーンのCPA・CVが一見悪化して見えるケースがある（ブランドCVが抜けるため）。クライアントへの説明が必要。
+ブランドKWの入札単価は一般より低くても上位表示される場合が多い（品質スコアが高いため）。`,
+    }
+  },
+
+  r29: {
+    title: '競合ブランドキャンペーンの設定',
+    subtitle: '競合他社のブランド名を検索するユーザーに広告を表示し、比較検討段階で自社を訴求します。',
+    category: 'キャンペーン構造 / 競合対策',
+    difficulty: 'mid',
+    effect: '★★★☆☆',
+    timeEstimate: '1〜2日',
+    reason: '競合他社のブランド名で検索するユーザーは「同カテゴリのサービス・商品」に強い関心を持っています。このタイミングで自社広告を表示して比較訴求することで、競合検討ユーザーを自社に引き込めます。CPCはやや高くなる傾向がありますが、CVRも高いユーザー層です。',
+    steps: [
+      '【競合ブランドKWのリストアップ】主要競合5〜10社のブランド名・製品名をリストアップする',
+      '【専用キャンペーンを作成】「競合キャンペーン」を別途作成し、予算・入札・計測を分離して管理しやすくする',
+      '【広告文の作成（比較訴求）】競合名をそのまま広告見出しに使わず「〇〇をお探しの方へ」「他社と比べてみてください」などの比較訴求を使う',
+      '【競合比較LPの準備】可能であれば「競合との比較表」を載せたLPを用意し、切り替え理由を明確に伝える',
+      '【ROIのモニタリング】競合キャンペーンはCPCが高くなりやすいため、週次でCPA・CVRを確認し、ROIが合わない競合は停止する',
+    ],
+    comments: {
+      client: `競合他社を検索しているユーザーに対して広告を表示する「競合ブランドキャンペーン」の設定をご提案します。
+
+比較検討中のユーザーに自社の強みを訴求することで、新規顧客の獲得機会を広げることができます。他社より優れている点（価格・機能・サポートなど）を明確に伝える広告文とLPが鍵になります。`,
+      internal: `競合ブランドKWへの出稿。競合社名をキーワードとして入札すること自体はGoogle広告ポリシー上OK。ただし広告文（見出し・説明文）への競合他社商標の使用は、商標権者がGoogleへ申請・承認された場合に禁止される。事前に競合の商標登録状況を確認すること。
+CPCが高くなりやすいため予算上限を設けて管理。まず最大競合1〜2社に限定してテストしてから拡張する。`,
+    }
+  },
+
+  r30: {
+    title: '広告グループ構造の最適化（STAGアプローチ）',
+    subtitle: 'テーマごとに整理された広告グループ構造を作り、品質スコア・管理効率を同時に改善します。',
+    category: 'アカウント構造',
+    difficulty: 'high',
+    effect: '★★★★★',
+    timeEstimate: '1〜2週間',
+    reason: '1つの広告グループに異なるテーマのキーワードが混在していると、広告の関連性が下がり品質スコアが低下します。STAG（Single Theme Ad Group）アプローチで、各広告グループを単一テーマに絞ることで、関連性・品質スコア・CVR・管理効率のすべてが改善します。',
+    steps: [
+      '【現状の広告グループ監査】各広告グループのキーワードをリストアップし、テーマが混在している広告グループを特定する',
+      '【テーマの分類】キーワードを「課題（〇〇で困っている）」「機能（〇〇できる）」「比較（〇〇 比較）」「地域（〇〇 東京）」などのテーマに分類する',
+      '【新しい広告グループ作成】テーマごとに新しい広告グループを作成し、関連キーワードを移動させる',
+      '【テーマ別広告文の作成】各広告グループのテーマに合わせた広告文を作成。見出し1にはメインキーワードを必ず含める',
+      '【テーマ別LPの用意（理想）】可能であれば、各テーマに対応したLPを用意するとCV率がさらに上がる',
+    ],
+    comments: {
+      client: `広告グループの構造を見直し、テーマごとに整理することをご提案します。
+
+現在、1つの広告グループに複数テーマのキーワードが混在しており、広告の関連性が下がっています。整理することで品質スコアの改善とともに、より精度の高い広告配信が可能になります。`,
+      internal: `STAG（Single Theme Ad Group）での広告グループ再設計。SKAG（1KW 1グループ）は管理コストが高すぎるためSTAGが現実的。
+既存広告グループを削除せず、新しいグループを「有効」に切り替えてから旧グループを「一時停止」にするのが安全な移行手順。`,
+    }
+  },
+
+  r31: {
+    title: '検索語句レポートの定期レビュー体制の構築',
+    subtitle: '週次の検索語句チェックを習慣化し、無駄なコストの垂れ流しと機会損失を防ぎます。',
+    category: 'アカウント運用 / キーワード管理',
+    difficulty: 'low',
+    effect: '★★★★☆',
+    timeEstimate: '初期設定1時間 / 週次30分',
+    reason: '検索語句レポートを定期的にチェックしないと、無関係な検索に広告費が消え続けます。また、高CVRの新しい検索語句をキーワードに追加する機会も失います。週1回30分の習慣的なレビューが、長期的なアカウント健全化に最も効果的です。',
+    steps: [
+      '【レポートの保存設定】Google広告→「検索語句」タブ→「フィルタ」でコスト順に並び替え、「定期レポート」として毎週月曜にメール送信するよう設定する',
+      '【チェック観点の定義】①コストがかかっているが無関係な語句（→除外）②CVが出ているがキーワード未登録の語句（→追加）③CVRが高い語句（→入札引き上げ）の3点を必ず確認する',
+      '【除外KWリストへの追加】無関係な語句はアカウントレベルの共有除外リストに追加し、同じ語句が他のキャンペーンでも除外されるようにする',
+      '【新規KWの追加ルール決定】検索語句が3クリック以上・コスト500円以上でCVなしの場合は除外候補とし、CVがある場合は完全一致でキーワード追加するなどのルールを決める',
+      '【月次レポートへの反映】毎月の運用レポートに「追加KW数・除外KW数・発掘した新規CVクエリ」を記載し、改善の見える化をする',
+    ],
+    comments: {
+      client: `検索語句レポートの定期レビューをルーティン化することをご提案します。
+
+毎週確認することで、関係のない検索への広告費の無駄を防ぎ、新しい有効なキーワードの発掘も継続的に行えます。月5,000〜20,000円程度の無駄なクリックコストを削減できるケースも多くある施策です。`,
+      internal: `検索語句定期レビューの体制構築。自動化として「自動除外ルール」（コスト〇〇円以上・CV0件）を設定できないか検討。Google広告スクリプトを使った自動レポート化も効果的。
+除外KWは「完全一致」「フレーズ一致」を使い分ける。ブロードに除外すると有効なクエリまで除外してしまうリスクに注意。`,
+    }
+  },
+
+  r32: {
+    title: 'コンバージョン計測の多様化と価値設定',
+    subtitle: '複数のCVアクションに「価値」を設定し、最も重要な成果への最適化精度を上げます。',
+    category: '計測・トラッキング',
+    difficulty: 'mid',
+    effect: '★★★★☆',
+    timeEstimate: '1〜2日',
+    reason: '「お問い合わせ」「資料DL」「電話」など複数のCVがある場合、それぞれに重み（価値）を設定することで、スマートビディングが「より重要なCV」を優先して最適化できるようになります。また、スマートビディングのtROASに移行する前提として価値設定は必須です。',
+    steps: [
+      '【コンバージョンアクションの整理】Google広告→「コンバージョン」で現在計測中のアクションをすべてリストアップする',
+      '【主要CVと補助CVの分類】「主要なコンバージョン」（入札最適化に使う）と「主要でないコンバージョン」（参考計測）に分類する',
+      '【コンバージョン値の設定】最も重要なCVを1（または売上金額）として、他のCVの相対的な価値を設定する（例：お問い合わせ=1.0、資料DL=0.3、電話=0.8）',
+      '【重複カウントの確認】同一セッションで複数のCVが計測されていないか確認。「1コンバージョン/クリック」設定を見直す',
+      '【tROASへの移行検討】コンバージョン値が設定できたら、tCPAから目標広告費用対効果（tROAS）に切り替えて価値最大化を図る',
+    ],
+    comments: {
+      client: `複数のコンバージョンアクションそれぞれに重み（価値）を設定することをご提案します。
+
+「電話問い合わせ」と「資料ダウンロード」では成約確率が異なります。それぞれの価値を正しく設定することで、Googleの機械学習がより重要な成果を優先するよう最適化され、広告効率が向上します。`,
+      internal: `CV価値設定施策。tROAS移行の前提として必須。売上金額が直接計測できるECサイトでは動的コンバージョン値（購入金額をパラメータで渡す）の設定が最善。
+オフラインCVインポート（Sales force等からのデータ取込）も長期的に検討価値あり。`,
+    }
+  },
+};
+
+// ============================================================
+// YAHOO! QUESTIONS
+// ============================================================
+const QUESTIONS_YAHOO = {
+  yq1: {
+    step: 1, label: 'STEP 1 / 課題の特定',
+    text: '最も改善したい課題は何ですか？',
+    desc: 'Yahoo!検索広告のキャンペーンで最も困っている問題を選んでください。',
+    options: [
+      { id:'a', text:'コンバージョンが少ない', detail:'お問い合わせ・購入などが取れない', icon:'🎯', next:'yq2' },
+      { id:'b', text:'クリック数が少ない', detail:'広告は表示されているがクリックされない', icon:'👆', next:'yq6' },
+      { id:'c', text:'コスト・CPAが高い', detail:'予算に対して成果が出ない', icon:'💰', next:'yq10' },
+      { id:'d', text:'品質インデックスが低い', detail:'品質インデックスが低い・要改善が表示', icon:'⭐', next:'yq14' },
+      { id:'e', text:'インプレッションが少ない', detail:'広告がほとんど表示されない', icon:'👁️', next:'yq17' },
+      { id:'f', text:'アカウント構造・設定を見直したい', detail:'ブランド分離・広告グループ整理など', icon:'🏗️', next:'yq20' },
+    ]
+  },
+  yq2: {
+    step: 2, label: 'STEP 2 / 計測確認',
+    text: 'Yahoo!コンバージョン測定の設定は正常に機能していますか？',
+    desc: 'Yahoo!広告管理ツールの「コンバージョン測定」またはYahoo!タグの発火状況を確認してください。',
+    options: [
+      { id:'a', text:'Yahoo!タグが未設定・計測に問題がある', detail:'CV数が0、または実数とかい離がある', icon:'⚠️', next:'yr1' },
+      { id:'b', text:'計測は正常だが、CVが目標の50%以下', detail:'計測は合っているが絶対数が少ない', icon:'📉', next:'yq3' },
+      { id:'c', text:'計測は正常で、CVは目標の50〜80%程度', detail:'もう少しで目標に届きそう', icon:'📊', next:'yq4' },
+      { id:'d', text:'CVはほぼ目標通りだが、もっと増やしたい', detail:'リーチ拡大・リターゲティング活用を検討', icon:'🚀', next:'yq5' },
+    ]
+  },
+  yq3: {
+    step: 3, label: 'STEP 3 / 入札戦略',
+    text: '現在の入札戦略を教えてください。',
+    desc: 'キャンペーン設定の「入札方法」から確認できます。',
+    options: [
+      { id:'a', text:'手動入札（クリック単価を自分で設定）', detail:'個別単価設定を使用中', icon:'🖐️', next:'yr2' },
+      { id:'b', text:'目標コンバージョン単価入札（tCPA）', detail:'自動入札の一種', icon:'🤖', next:'yr3' },
+      { id:'c', text:'コンバージョン数の最大化・その他自動入札', detail:'予算内でCV最大化を図っている', icon:'📈', next:'yr4' },
+    ]
+  },
+  yq4: {
+    step: 3, label: 'STEP 3 / LP確認',
+    text: 'ランディングページ（LP）の状況はいかがですか？',
+    desc: 'Yahoo!広告のサイト分析やアクセス解析ツールで直帰率・滞在時間を確認してください。',
+    options: [
+      { id:'a', text:'LPの直帰率が高い・滞在時間が短い', detail:'ユーザーがすぐ離脱してしまっている', icon:'🚪', next:'yr5' },
+      { id:'b', text:'LPは問題ないが広告のCTRが低い', detail:'広告文の訴求力に課題がある', icon:'📝', next:'yr6' },
+    ]
+  },
+  yq5: {
+    step: 3, label: 'STEP 3 / リターゲティング',
+    text: 'サイトリターゲティングをYahoo!検索広告に活用していますか？',
+    desc: 'Yahoo!オーディエンスリストを使った入札調整・ターゲティングの設定状況を確認してください。',
+    options: [
+      { id:'a', text:'未設定・ほとんど活用していない', detail:'サイト訪問者への再アプローチができていない', icon:'🎣', next:'yr24' },
+      { id:'b', text:'リターゲティングは設定済み、マイクロCVは未設定', detail:'小さな行動を計測していない', icon:'📏', next:'yr27' },
+      { id:'c', text:'リターゲティング・マイクロCV両方設定済み', detail:'シグナルを増やしてスマートビディング精度を上げたい', icon:'🤖', next:'yr4' },
+    ]
+  },
+  yq6: {
+    step: 2, label: 'STEP 2 / 状況確認',
+    text: 'CTR（クリック率）と掲載順位の状況を教えてください。',
+    desc: 'Yahoo!広告管理ツールの「広告レポート」「検索クエリーレポート」で確認できます。',
+    options: [
+      { id:'a', text:'CTRが低い（インプレッションはある）', detail:'表示はされているがクリックされない', icon:'🎭', next:'yq7' },
+      { id:'b', text:'インプレッションが少ない（そもそも表示されない）', detail:'検索に対して広告が出ていない', icon:'🫥', next:'yq8' },
+      { id:'c', text:'広告表示オプションが少ない・未設定', detail:'クイックリンク・テキスト補完が不十分', icon:'📎', next:'yr23' },
+    ]
+  },
+  yq7: {
+    step: 3, label: 'STEP 3 / 掲載順位',
+    text: '掲載順位・インプレッションシェアの状況はいかがですか？',
+    desc: 'Yahoo!広告管理ツールの「インプレッションシェア」列で確認できます。',
+    options: [
+      { id:'a', text:'順位が低い（インプレッションシェア損失が多い）', detail:'広告ランクが競合に負けている', icon:'⬇️', next:'yr7' },
+      { id:'b', text:'順位は問題ないがCTRが業界平均を下回る', detail:'広告文の魅力が足りない', icon:'📋', next:'yr8' },
+    ]
+  },
+  yq8: {
+    step: 3, label: 'STEP 3 / 予算確認',
+    text: '1日の予算の消化状況を教えてください。',
+    desc: 'キャンペーンの「予算消化率」列で確認できます。',
+    options: [
+      { id:'a', text:'予算が余っている（消化率80%以下）', detail:'キーワードが少ない・検索ボリュームが低い', icon:'💤', next:'yr9' },
+      { id:'b', text:'予算を使い切っている（予算不足の表示あり）', detail:'予算上限でリーチが制限されている', icon:'🔋', next:'yr10' },
+    ]
+  },
+  yq10: {
+    step: 2, label: 'STEP 2 / コスト分析',
+    text: 'コストが高い主な原因はどちらですか？',
+    desc: 'キャンペーンのCPC・CPAレポートで確認してください。',
+    options: [
+      { id:'a', text:'CPCが高い（クリック単価が高い）', detail:'1クリックあたりのコストが予算を圧迫', icon:'💸', next:'yq11' },
+      { id:'b', text:'CPAが高い（コンバージョン単価が高い）', detail:'クリックはあるがCVに繋がりにくい', icon:'📉', next:'yq12' },
+      { id:'c', text:'時間帯・デバイス・地域でコストにムラがある', detail:'特定のセグメントで無駄なコストが発生', icon:'🗂️', next:'yr25' },
+    ]
+  },
+  yq11: {
+    step: 3, label: 'STEP 3 / CPC高騰の原因',
+    text: '該当キーワードの品質インデックスはいくつですか？',
+    desc: 'キーワードタブの「品質インデックス」列で確認（1〜10の数値）。',
+    options: [
+      { id:'a', text:'品質インデックスが5以下（または不明）', detail:'品質が低いためオークションで不利', icon:'⭐', next:'yr11' },
+      { id:'b', text:'品質インデックスは6以上（競合入札が激化）', detail:'市場自体の競争が激しくCPCが上がっている', icon:'🥊', next:'yr12' },
+    ]
+  },
+  yq12: {
+    step: 3, label: 'STEP 3 / CPA高騰の原因',
+    text: 'どのキーワード・広告グループのCPAが特に高いですか？',
+    desc: 'セグメント別にパフォーマンスを確認してください。',
+    options: [
+      { id:'a', text:'特定のキーワードのCPAが突出して高い', detail:'一部のKWが全体のコストを押し上げている', icon:'🎯', next:'yr13' },
+      { id:'b', text:'全体的にCPAが高い（特定の原因が不明）', detail:'ターゲティング全体に課題がある可能性', icon:'🔍', next:'yr14' },
+    ]
+  },
+  yq14: {
+    step: 2, label: 'STEP 2 / 品質診断',
+    text: '品質インデックスの構成要素で、特に「低い」のはどれですか？',
+    desc: 'Yahoo!広告のキーワード詳細で各構成指標を確認してください（広告の適合性・期待されるクリック率・ランディングページの利便性）。',
+    options: [
+      { id:'a', text:'広告の適合性が低い', detail:'キーワードと広告文のマッチングに問題', icon:'🔗', next:'yr15' },
+      { id:'b', text:'ランディングページの利便性が低い', detail:'LPの内容・速度・UXに問題', icon:'🌐', next:'yr16' },
+      { id:'c', text:'期待されるクリック率が低い', detail:'広告文が競合に比べてクリックされにくい', icon:'📊', next:'yr17' },
+      { id:'d', text:'全体的に低い（何から手をつければよいか不明）', detail:'総合的な品質インデックス改善を知りたい', icon:'🔧', next:'yr30' },
+    ]
+  },
+  yq17: {
+    step: 2, label: 'STEP 2 / 予算確認',
+    text: '1日の予算の消化状況を教えてください。',
+    desc: 'キャンペーンの「インプレッションシェア損失（予算）」で確認できます。',
+    options: [
+      { id:'a', text:'予算が余っている（消化率60%以下）', detail:'予算が原因ではなくKWや入札に問題', icon:'💤', next:'yq18' },
+      { id:'b', text:'予算を使い切っている（予算不足の表示あり）', detail:'予算不足でインプレッションが制限', icon:'💰', next:'yr21' },
+    ]
+  },
+  yq18: {
+    step: 3, label: 'STEP 3 / キーワード分析',
+    text: 'キーワードとマッチタイプの状況を教えてください。',
+    desc: 'キーワードタブでインプレッション数と検索クエリーレポートを確認してください。',
+    options: [
+      { id:'a', text:'登録キーワードの検索ボリュームが少ない', detail:'ニッチすぎるKWや完全一致のみで狭い', icon:'🔎', next:'yr19' },
+      { id:'b', text:'除外キーワードが多すぎる・設定が厳しすぎる', detail:'除外設定によって対象範囲が狭くなっている', icon:'🚫', next:'yr20' },
+    ]
+  },
+  yq20: {
+    step: 2, label: 'STEP 2 / 見直し領域',
+    text: '特にどの設定・構造を見直したいですか？',
+    desc: 'アカウント全体の健全性を高めるための施策カテゴリを選んでください。',
+    options: [
+      { id:'a', text:'ブランド・競合キャンペーンの整理', detail:'ブランドKWの分離や競合ブランドへの出稿', icon:'🏷️', next:'yq22' },
+      { id:'b', text:'広告グループ構造の最適化', detail:'1グループに複数テーマが混在', icon:'🗂️', next:'yr31' },
+      { id:'c', text:'検索クエリーの管理体制を整えたい', detail:'除外KW追加漏れや定期レビューができていない', icon:'🔍', next:'yr32' },
+    ]
+  },
+  yq22: {
+    step: 3, label: 'STEP 3 / キャンペーン分離',
+    text: 'ブランド・競合キャンペーンの現在の状況を教えてください。',
+    desc: '自社ブランド名や競合社名を検索するユーザーへの対応方針を確認します。',
+    options: [
+      { id:'a', text:'ブランドKWが一般KWと同じキャンペーンに混在', detail:'入札・予算管理が難しくなっている', icon:'🔀', next:'yr28' },
+      { id:'b', text:'競合ブランドへの出稿を新たに始めたい', detail:'競合他社名で検索するユーザーを取り込みたい', icon:'⚔️', next:'yr29' },
+    ]
+  },
+};
+
+// ============================================================
+// YAHOO! RESULTS
+// ============================================================
+const RESULTS_YAHOO = {
+  yr1: {
+    title: 'Yahoo!タグ・コンバージョン測定の診断・修正',
+    subtitle: 'Yahoo!広告の計測基盤を正すことが最優先です。正確なデータなしに最適化はできません。',
+    category: '計測・トラッキング', difficulty: 'mid', effect: '★★★★★', timeEstimate: '1〜2日',
+    reason: 'Yahoo!広告のコンバージョン測定は「Yahoo!タグ」または「サイトジェネラルタグ」を使用します。タグが正しく発火していない場合、自動入札が機能せず、実際の成果も把握できません。GTMを使用している場合はプレビューモードで確認できます。',
+    steps: [
+      '【Yahoo!タグの確認】Yahoo!広告管理ツール→「ツール」→「コンバージョン測定」で設定済みのコンバージョンを確認する',
+      '【GTMプレビューでの発火確認】GTM使用中の場合、プレビューモードでコンバージョントリガーが正常に発火しているか検証する',
+      '【サンクスページの確認】完了ページのURLが正しく設定されているか、リダイレクト後も計測できているか確認する',
+      '【重複計測の排除】「1コンバージョン/クリック」設定を確認し、同一セッションでの重複カウントを防ぐ',
+      '【計測テストの実施】実際にテスト送信・購入を行い、管理ツールのコンバージョン数に反映されるか確認する',
+    ],
+    comments: {
+      client: `Yahoo!広告のコンバージョン測定タグに問題が見つかりました。
+
+現在の設定では正確な成果計測ができていないため、まずタグの修正を最優先で行います。正確な計測が整ってから入札最適化や改善施策を進めることで、広告効果を最大化できます。`,
+      internal: `Yahoo!タグ（旧：サイトジェネラルタグ+イベントタグ）の構成を確認。GTMを使用している場合はコンテナ公開漏れにも注意。サンクスページが動的URLの場合はURL含有条件でのトリガー設定が必要。`,
+    }
+  },
+  yr2: {
+    title: '手動入札から目標コンバージョン単価入札への移行',
+    subtitle: 'Yahoo!広告の自動入札（目標CPA入札）に移行し、機械学習でCVを最大化します。',
+    category: '入札戦略', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: 'Yahoo!広告の「目標コンバージョン単価入札」は、過去のコンバージョンデータを学習し、CV獲得確率が高いオークションに自動で最適な入札を行います。手動入札では見逃しがちな時間帯・デバイス・ユーザー属性ごとの最適化を自動で行えます。移行の目安はコンバージョン実績が週30件以上です。',
+    steps: [
+      '【移行前提の確認】過去30日のCV数が30件以上あるか確認する（不足している場合はまずCV数を増やす施策を優先）',
+      '【目標CPAの設定】現在の実績CPAの120〜150%を目標CPAとして設定し、いきなり低い目標を設定しない',
+      '【キャンペーン単位で変更】Yahoo!広告管理ツール→キャンペーン→「入札方法」→「目標コンバージョン単価」を選択',
+      '【学習期間の確保】変更後2〜4週間は学習期間のため、大きな設定変更を避けてデータを蓄積する',
+      '【学習完了後の評価】学習完了後にCPA・CV数を手動入札時と比較し、目標値に応じて段階的に目標CPAを調整する',
+    ],
+    comments: {
+      client: `現在の手動入札から「目標コンバージョン単価入札」への移行をご提案します。
+
+Yahoo!広告の機械学習が、より成果が出やすいユーザーに自動で入札を最適化します。移行後2〜4週間の学習期間を経て、効率改善が期待できます。`,
+      internal: `目標CPA入札移行時は現在CPAの120〜150%で設定開始。学習期間中はCV数の一時的な変動あり。1日あたりの予算が目標CPA×10倍以上あることが推奨（例：目標CPA5,000円なら日予算50,000円以上）。`,
+    }
+  },
+  yr3: {
+    title: '目標コンバージョン単価入札の最適化',
+    subtitle: '目標CPA設定の見直しと学習データの拡充で、自動入札の精度を向上させます。',
+    category: '入札戦略', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '2〜4週間',
+    reason: '目標CPA入札の成果が不十分な主な原因は、①目標CPAの設定が実態と乖離している、②学習に必要なCV数が不足している、③急な設定変更で学習がリセットされた、のいずれかです。週30件以上のCVが理想的で、それ以下の場合はマイクロCVの追加が有効です。',
+    steps: [
+      '【現在のCPA実績の確認】過去30日・90日の実績CPAを確認し、目標CPA設定値との乖離を把握する',
+      '【目標CPAの再設定】目標値が実績CPAより大幅に低い場合は、実績CPAの110〜120%に引き上げて学習を安定させる',
+      '【マイクロCVの追加】CV数が週30件未満の場合、「資料閲覧」「スクロール50%」「動画視聴」などマイクロCVを追加して学習データを補強する',
+      '【キャンペーン予算の確認】日予算が目標CPA×10倍以上あるか確認し、不足している場合は予算を増額する',
+      '【設定変更の頻度を減らす】学習中に目標CPAを頻繁に変更するとリセットされるため、2週間は同じ設定を維持する',
+    ],
+    comments: {
+      client: `目標コンバージョン単価入札の設定を最適化し、機械学習の精度を高めることをご提案します。
+
+現在の設定では学習が安定していない可能性があります。目標値の見直しと学習データの拡充により、CV獲得効率の向上が期待できます。`,
+      internal: `Yahoo!の自動入札は学習期間中「学習中」ステータスが表示される。目標CPA変更幅が大きいと学習リセットが発生するため、変更は±20%以内が目安。CV数不足の場合はキャンペーン統合も検討。`,
+    }
+  },
+  yr4: {
+    title: 'コンバージョン数の最大化入札への移行・活用',
+    subtitle: '予算内でCV数を最大化する自動入札で、効率的なリーチを実現します。',
+    category: '入札戦略', difficulty: 'low', effect: '★★★☆☆', timeEstimate: '1週間',
+    reason: 'コンバージョン数の最大化入札は、設定した日予算の範囲内でCV数を最大化するよう自動入札します。目標CPA入札と異なりCPA目標値の設定が不要なため、CV実績が少ない新規キャンペーンや、まずCV数を増やしたいフェーズに適しています。',
+    steps: [
+      '【入札方法の変更】Yahoo!広告管理ツール→キャンペーン→「入札方法」→「コンバージョン数の最大化」を選択する',
+      '【日予算の設定】十分な日予算を設定する（少なすぎるとリーチが制限される）',
+      '【コンバージョンアクションの確認】最適化対象のCVアクションが正しく設定されているか確認する',
+      '【2週間の学習期間を確保】設定変更後2週間は大きな変更を避けてデータを蓄積する',
+      '【CV数が安定したらtCPAへ移行検討】月50件以上CVが安定したら目標CPA入札への切り替えを検討する',
+    ],
+    comments: {
+      client: `「コンバージョン数の最大化」入札への変更をご提案します。
+
+Yahoo!広告が予算内で最もコンバージョンが取れるよう自動最適化します。まずCV数を増やし、データが蓄積されたら目標CPA入札へのステップアップを目指します。`,
+      internal: `コンバージョン最大化は上限CPCの制限がないため、CPCが大幅に上昇するケースあり。予算消化が速い場合は上限CPC（拡張オプション）の設定も検討。`,
+    }
+  },
+  yr5: {
+    title: 'ランディングページ（LP）の改善',
+    subtitle: 'ユーザーの離脱を防ぎ、CVRを高めるためのLP最適化を行います。',
+    category: 'LP・クリエイティブ', difficulty: 'high', effect: '★★★★★', timeEstimate: '1〜4週間',
+    reason: 'Yahoo!検索広告から流入してもLPで離脱すれば成果になりません。直帰率が高い・滞在時間が短い場合、ファーストビューの訴求・ページ表示速度・スマホ対応・CTAの位置などに問題がある可能性があります。LPのCVR改善は広告費を増やさずに成果を増やせる最も費用対効果の高い施策です。',
+    steps: [
+      '【アクセス解析の確認】Yahoo!広告の「サイト分析」または外部ツール（GA4等）で直帰率・滞在時間・CVRをデバイス別に確認する',
+      '【表示速度の計測】Google PageSpeed InsightsでLP URLを入力し、モバイルスコアを確認（60以上が目標）',
+      '【ファーストビューの見直し】スクロールなしで見える範囲に「何のサービスか」「誰のためか」「どんな価値があるか」が伝わるか確認する',
+      '【CTA（行動喚起）の最適化】ボタンの色・テキスト・配置を見直し、スマホで押しやすいサイズ（44px以上）に設定する',
+      '【A/Bテストの実施】現行LPと改善版を比較するA/Bテストを実施し、データで効果を検証してから本番反映する',
+    ],
+    comments: {
+      client: `広告のクリックはあるものの、ランディングページで離脱が多い状況のため、LP改善をご提案します。
+
+表示速度・ファーストビューの訴求・CTAボタンの見直しにより、同じ広告費でより多くの成果を得られるよう最適化します。`,
+      internal: `LPのCVR改善はROIが最も高い施策の一つ。まずヒートマップ（Hotjarなど）でユーザー行動を可視化してから改善箇所を特定するのが効果的。スマホCVRとPCCVRを分けて分析すること。`,
+    }
+  },
+  yr6: {
+    title: '広告文の改善とRSA（レスポンシブ検索広告）活用',
+    subtitle: '訴求力の高い広告文とRSAのピン留め戦略でCTRを大幅に改善します。',
+    category: '広告文・クリエイティブ', difficulty: 'low', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: 'Yahoo!検索広告もGoogleと同様にレスポンシブ検索広告（RSA）形式に対応しています。広告文のCTRが低い場合、競合差別化・ユーザーの検索意図との一致・感情的訴求が不足している可能性があります。',
+    steps: [
+      '【現在のCTRのベンチマーク確認】Yahoo!広告管理ツールで業種・キーワードのCTR平均と比較し、改善幅を把握する',
+      '【競合広告のリサーチ】競合KWで実際に検索し、上位表示の広告文を記録して差別化ポイントを分析する',
+      '【RSAの見出し・説明文を充実】見出し15個・説明文4個をすべて入力し、バリエーションを最大化する',
+      '【数字・実績を活用】「導入3,000社以上」「最短翌日対応」「業界最安値保証」など具体的な数字で信頼性を高める',
+      '【広告の評価を確認】RSAの「広告の評価」が「良い」以上になるよう見出しの独自性を高める',
+    ],
+    comments: {
+      client: `広告文の改善をご提案します。現在のCTRは業界平均を下回っています。
+
+ユーザーが検索した際に「自分のための広告だ」と感じてもらえるよう、具体的な数字や差別化ポイントを盛り込んだ広告文に刷新します。`,
+      internal: `Yahoo!広告のRSAは基本的にGoogle AdsのRSAと同仕様。ピン留め機能を活用して重要な見出し（ブランド名、主要訴求）を固定化する。広告文A/Bテストは統計的有意差が出るまで最低2週間は継続。`,
+    }
+  },
+  yr7: {
+    title: '入札単価の見直しと広告ランク改善',
+    subtitle: '競合に負けない広告ランクを確保し、掲載順位とインプレッションシェアを改善します。',
+    category: '入札戦略', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: 'Yahoo!広告の掲載順位は「入札単価×品質インデックス」で決まります。順位が低くインプレッションシェアが失われている場合、入札単価の引き上げまたは品質インデックスの改善が必要です。',
+    steps: [
+      '【インプレッションシェアの確認】Yahoo!広告管理ツールで「インプレッションシェア損失（入札）」列を追加し、損失率を確認する',
+      '【推定入札単価の確認】キーワードタブで「推定1ページ目最小入札額」を確認し、現在の入札との差を把握する',
+      '【入札単価の段階的引き上げ】CPAを確認しながら、収益性が維持できる範囲で入札単価を10〜20%ずつ引き上げる',
+      '【品質インデックスの改善と組み合わせ】入札引き上げと同時にキーワードと広告文の関連性を高めることで、より少ないコストで順位改善が可能になる',
+      '【時間帯・デバイス入札調整の活用】CVが多い時間帯・デバイスに入札調整をかけ、重要な機会に集中する',
+    ],
+    comments: {
+      client: `広告の掲載順位が低く、機会損失が発生しています。入札単価の見直しによる順位改善をご提案します。
+
+CPAを維持できる範囲で入札を最適化し、重要な検索に対して広告が確実に表示されるよう改善します。`,
+      internal: `Yahoo!の「推定入札額」はあくまで参考値。実際のオークションはリアルタイム変動するため、1週間程度のデータを見て判断する。インプレッションシェア損失が「品質」起因の場合は入札引き上げより品質改善を優先。`,
+    }
+  },
+  yr8: {
+    title: '広告文CTR改善（掲載順位は問題なし）',
+    subtitle: '表示位置は確保できているのにクリックされない広告文を抜本的に改善します。',
+    category: '広告文・クリエイティブ', difficulty: 'low', effect: '★★★☆☆', timeEstimate: '3〜5日',
+    reason: '掲載順位が高くてもCTRが低い場合、広告文の訴求が競合に対して弱い・検索意図とずれている可能性があります。',
+    steps: [
+      '【CTRの低い広告を特定】広告レポートでCTR下位の広告を特定し、改善対象を絞り込む',
+      '【競合広告のモニタリング】同じKWで上位表示されている競合広告を確認し、どんな訴求をしているか分析する',
+      '【DKI（動的キーワード挿入）の活用】{KeyWord:デフォルトテキスト}で検索KWを広告見出しに自動挿入し、検索との一致度を高める',
+      '【感情的・緊急性の訴求を追加】「今なら無料」「限定○○名」「即日対応可能」など行動を促す表現を加える',
+      '【広告文のA/Bテスト実施】改善版と現行版を同時に入稿し、2週間以上データを収集して効果を比較する',
+    ],
+    comments: {
+      client: `広告は上位に表示されているものの、クリック率が業界平均を下回っています。広告文の見直しをご提案します。
+
+競合との差別化ポイントをより明確に打ち出し、ユーザーが思わずクリックしたくなる訴求に改善します。`,
+      internal: `CTR改善で注意すべきはCTRを上げるためにCVR度外視の煽り文句を使わないこと。CTR改善とCVR維持を両立する広告文作成が重要。クリック後のLPと広告文の訴求一貫性（メッセージマッチ）を必ず確認。`,
+    }
+  },
+  yr9: {
+    title: 'キーワード拡張とマッチタイプの最適化',
+    subtitle: '潜在顧客にリーチするためのキーワード戦略を再構築します。',
+    category: 'キーワード', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: '予算が余っている場合、登録キーワード数の不足または完全一致のみによる狭いターゲティングが原因です。フレーズ一致・絞り込み部分一致の活用と類義語・関連キーワードの追加でリーチを広げられます。',
+    steps: [
+      '【キーワードプランナーの活用】Yahoo!広告のキーワードアドバイスツールで関連KWと検索ボリュームを調査する',
+      '【マッチタイプの見直し】完全一致のみの場合はフレーズ一致や絞り込み部分一致を追加してリーチを拡大する',
+      '【検索クエリーレポートからKW発掘】既存の検索クエリーレポートで、CVが取れているが未登録のクエリをキーワードとして追加する',
+      '【ロングテールKWの追加】「サービス名+地域」「サービス名+料金」など具体的な複合KWは競合が少なくCPCも低い傾向がある',
+      '【新規KWの除外KW設定も同時に実施】マッチタイプを広げる際は、関連性の低い語句の除外キーワードも同時に設定して精度を維持する',
+    ],
+    comments: {
+      client: `現在のキーワード設定では潜在的な顧客へのリーチが不足しています。キーワード戦略の拡張をご提案します。
+
+関連キーワードの追加とマッチタイプの最適化により、より多くの潜在顧客に広告を届けられるよう改善します。`,
+      internal: `Yahoo!のキーワードアドバイスツールは無料で使える。インポート機能でGoogle Adsのキーワードをそのまま流用することも可能（ただし日本語特有のYahoo!検索クエリパターンの違いに注意）。`,
+    }
+  },
+  yr10: {
+    title: '予算増額・キャンペーン分割による機会損失の解消',
+    subtitle: '予算不足による機会損失を解消し、獲得できていない成果を取り込みます。',
+    category: '予算・キャンペーン管理', difficulty: 'low', effect: '★★★★☆', timeEstimate: '1〜2日',
+    reason: '予算を使い切っている状態は、潜在的な顧客への広告表示機会を逃していることを意味します。CPAが目標内であれば、予算増額は確実にROIプラスの施策です。',
+    steps: [
+      '【インプレッションシェア損失（予算）の確認】損失率が10%超の場合は予算増額の優先度が高い',
+      '【現在のCPAの確認】予算増額前に現在のCPAが目標値内であることを確認する（CPAが高い場合は先にCPA改善を優先）',
+      '【予算増額の実施】Yahoo!広告管理ツール→キャンペーン→「1日の予算」を段階的に引き上げる（一度に2倍以上の増額は避ける）',
+      '【予算配分の見直し】複数キャンペーンがある場合、CPAが低い（効率が良い）キャンペーンに予算を集中させる',
+      '【月次予算上限の設定】Yahoo!広告には月次予算上限設定があるため、月間の総予算も合わせて管理する',
+    ],
+    comments: {
+      client: `現在の広告は予算上限に達しており、表示機会を逃している状態です。予算増額による機会損失の解消をご提案します。
+
+現在のCPAは目標値を下回っており、予算を増やすことで同等の効率でより多くの成果が期待できます。`,
+      internal: `Yahoo!広告の「推奨予算額」機能（管理ツール内）を参考にする。急激な予算増額は学習に影響するため段階的に（現在の150%→200%の順で）増額するのが望ましい。`,
+    }
+  },
+  yr11: {
+    title: '品質インデックス改善（入札効率の最大化）',
+    subtitle: '品質インデックスを上げることで、同じ入札単価でも上位表示できるようになります。',
+    category: '品質インデックス', difficulty: 'mid', effect: '★★★★★', timeEstimate: '1〜4週間',
+    reason: 'Yahoo!広告の品質インデックス（1〜10）は、①広告の適合性、②期待されるクリック率、③ランディングページの利便性の3要素で決まります。スコアが低いと同じ入札単価でも不利なオークションになりCPCが高騰します。',
+    steps: [
+      '【品質インデックスの確認】Yahoo!広告管理ツール→キーワードタブで「品質インデックス」列を追加し、スコアが低いKWを特定する',
+      '【SKAG（1広告グループ1キーワード）の適用】スコアが低いKWを専用の広告グループに移動し、そのKWだけに特化した広告文を作成する',
+      '【広告文にキーワードを含める】見出し・説明文にターゲットKWを自然な形で含め、適合性を高める',
+      '【LPにキーワード関連コンテンツを追加】LPのタイトル・本文にターゲットKWを含め、広告→LPの一貫性を高める',
+      '【CTR改善で期待クリック率を向上】コンプレーリングな訴求で過去のCTR実績を改善する',
+    ],
+    comments: {
+      client: `品質インデックスが低いキーワードがあり、広告費が割高になっています。品質改善により広告効率の向上をご提案します。
+
+キーワードと広告文・LPの関連性を高めることで、同じ予算でより上位に表示され、CPCを下げることが可能になります。`,
+      internal: `Yahoo!の品質インデックスはGoogleの品質スコア（1〜10）とほぼ同等の概念。SKAG（Single Keyword Ad Group）適用は効果的だが管理が複雑になるため、スコア4以下のKWのみ優先対応を推奨。`,
+    }
+  },
+  yr12: {
+    title: '競合入札激化への対応（CPC高騰対策）',
+    subtitle: '競合の入札圧力に対して、費用対効果を維持しながらCPCを適正化します。',
+    category: '入札戦略', difficulty: 'high', effect: '★★★☆☆', timeEstimate: '2〜4週間',
+    reason: '品質インデックスが高くてもCPCが高い場合、競合の入札圧力が原因です。競合分析を行い、入札調整・ロングテールKW活用・差別化した広告文で効率を維持します。',
+    steps: [
+      '【インプレッションシェアレポートの確認】「オークション分析」で競合他社のシェアを確認し、主要な競合を特定する',
+      '【ロングテールKWへのシフト】競争の激しい短尾KWから、より具体的な長尾KWにリソースをシフトする',
+      '【入札調整戦略の見直し】CPAが高い時間帯・デバイスへの入札を下げ、効率の良いセグメントに集中する',
+      '【差別化広告文の作成】競合の広告では訴求されていない強みを全面に出し、競合比較で自社を有利に見せる',
+      '【ブランドキャンペーンの強化】自社ブランドKWは競合に奪われないよう常に上位表示を維持する',
+    ],
+    comments: {
+      client: `業界全体での広告競争が激化しており、CPCが上昇しています。費用対効果を維持するための戦略的な対応をご提案します。
+
+競合分析をもとに、効率の良いキーワードへの集中と差別化訴求で、コストを抑えながら成果を最大化します。`,
+      internal: `Yahoo!広告の「オークション分析」機能でシェアオブボイスを確認。競合が集中する時間帯を避けるか、逆に競合が手薄な時間帯を狙う戦略も有効。`,
+    }
+  },
+  yr13: {
+    title: '高CPA キーワードの改善・停止判断',
+    subtitle: 'CPAが突出して高いキーワードを特定し、改善または予算配分を最適化します。',
+    category: 'キーワード', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: '全体CPAが高い場合でも、一部の「CPA爆発」キーワードが平均を押し上げているケースが多くあります。セグメント別分析で問題KWを特定し、改善・入札調整・停止の判断を行います。',
+    steps: [
+      '【CPA別キーワードレポートの作成】過去30日のデータでキーワード別CPAをCPA高い順にソートし、問題KWを特定する',
+      '【判断基準の設定】目標CPAの200%以上・クリック数20以上でCVゼロのKWは停止候補とする',
+      '【マッチタイプの見直し】部分一致KWが関連性の低いクエリを引き込んでいないか検索クエリーレポートで確認する',
+      '【入札単価の調整】高CPAだがCVはあるKWは入札単価を下げ、CPAを目標値に近づける',
+      '【除外KWの追加】高コストで無関係なクエリが多い場合は除外KWを追加してトラフィック品質を改善する',
+    ],
+    comments: {
+      client: `一部のキーワードで費用対効果が大きく低下しています。キーワードレベルでの最適化をご提案します。
+
+成果の出ないキーワードへの投資を減らし、効果的なキーワードに予算を集中させることで、全体の費用対効果を改善します。`,
+      internal: `「CPA高騰KWの停止」は慎重に。一見CPAが高くても、ラストクリック以外の貢献（ファーストタッチ・アシストCVなど）がある場合があるため、アトリビューション分析も合わせて確認。`,
+    }
+  },
+  yr14: {
+    title: 'ターゲティングの精度向上（全体的なCPA高騰対策）',
+    subtitle: '曖昧なターゲティングを見直し、成果に繋がりやすいユーザーへの配信に集中します。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: '全体的にCPAが高い場合、非効率な時間帯・地域・デバイスに費用が分散している可能性があります。セグメント分析で成果の出るターゲットを特定し、入札調整で配信を集中させます。',
+    steps: [
+      '【時間帯別レポートの確認】時間帯別のCPA・CVRを確認し、成果が出ない時間帯の入札を下げる（または停止）',
+      '【デバイス別分析】スマホ・PC・タブレット別のCVRを比較し、成果が出にくいデバイスの入札を調整する',
+      '【地域別分析】配信地域が広い場合、地域別のCVRを確認して成果が出ない地域の入札を下げるか除外する',
+      '【オーディエンスリストの活用】Yahoo!のオーディエンスカテゴリー（興味関心・購買意向）を活用してターゲットの質を高める',
+      '【入札調整の設定】時間帯・デバイス・地域で入札調整率（-90%〜+900%）を設定し、効果的なセグメントに集中する',
+    ],
+    comments: {
+      client: `広告全体でCPAが高くなっている原因として、配信ターゲティングの精度に課題があります。セグメント別の最適化をご提案します。
+
+成果が出やすい時間帯・デバイス・地域に広告費を集中させることで、全体の費用対効果を改善します。`,
+      internal: `Yahoo!広告は日本のユーザー比率が高く、時間帯は昼休み（12-13時）と夜（20-23時）にCVが集中するケースが多い。BtoB案件は平日日中に特化するなど、業種特性を考慮した入札調整が重要。`,
+    }
+  },
+  yr15: {
+    title: '広告の適合性改善（キーワードと広告文の一致強化）',
+    subtitle: 'キーワードと広告文の関連性を高め、品質インデックスの「広告の適合性」を改善します。',
+    category: '品質インデックス', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: '「広告の適合性」が低い場合、キーワードと広告文の内容が一致していません。検索したユーザーが「自分のための広告だ」と感じられないと、クリックもコンバージョンも取れません。',
+    steps: [
+      '【キーワードと広告文の対応確認】広告グループ内のKWと広告文の見出しが一致しているか確認する',
+      '【広告グループの細分化】1つのグループに複数のテーマのKWが混在している場合、テーマ別に広告グループを分割する',
+      '【広告文にキーワードを挿入】見出し1にターゲットKWを直接含める（例：「会計ソフトを探しているなら→会計ソフト導入ならXX」）',
+      '【DKI（動的キーワード挿入）の活用】{KeyWord:デフォルトテキスト}を使って検索クエリを自動で広告文に挿入する',
+      '【広告プレビューでの確認】各KWで広告プレビューを確認し、表示される広告文が検索意図と一致しているか検証する',
+    ],
+    comments: {
+      client: `キーワードと広告文の関連性が低く、品質インデックスに影響しています。広告の適合性改善をご提案します。
+
+ユーザーの検索内容と広告文をより密接に一致させることで、クリック率の向上と広告費の効率化が期待できます。`,
+      internal: `SKAGやSKAG的な運用（1グループ内KW数を3〜5個に絞る）が最も効果的。DKI活用時はデフォルトテキストが全角15文字以内に収まるよう注意。`,
+    }
+  },
+  yr16: {
+    title: 'ランディングページの利便性改善',
+    subtitle: 'LPの速度・内容・UXを改善し、品質インデックスのLPスコアを高めます。',
+    category: 'LP・品質', difficulty: 'high', effect: '★★★★★', timeEstimate: '1〜3週間',
+    reason: 'Yahoo!広告の品質インデックスにおける「ランディングページの利便性」は、LPの表示速度・モバイル対応・コンテンツの関連性・透明性（会社情報・利用規約の記載）などで評価されます。',
+    steps: [
+      '【ページ表示速度の計測】Google PageSpeed Insightsでスコアを確認（モバイル60以上が目標）。LCP（最大コンテンツ描画）の改善を優先する',
+      '【モバイル対応の確認】スマートフォンで実際にLPを開き、文字サイズ・ボタンのクリックしやすさ・横スクロールの有無を確認する',
+      '【コンテンツの関連性向上】LPの冒頭にターゲットKWを含む見出し・本文を追加し、広告内容との一貫性を高める',
+      '【信頼性要素の追加】会社概要・特定商取引法に基づく表記・プライバシーポリシーへのリンクを設置する',
+      '【ナビゲーションの整理】不要なリンク・離脱誘導を排除し、ユーザーをCTAに誘導するシンプルな構成に改善する',
+    ],
+    comments: {
+      client: `ランディングページの利便性スコアが低く、広告の品質インデックスに影響しています。LP改善をご提案します。
+
+表示速度の改善とコンテンツの充実により、ユーザー体験向上と広告品質の改善を同時に実現します。`,
+      internal: `Yahoo!広告のLP評価はGoogleのページエクスペリエンスに近い基準。特に「透明性」（会社情報・連絡先が明記されているか）はYahoo!が重視する点。既存LPのSEO改善と同時進行で効率的に対応できる。`,
+    }
+  },
+  yr17: {
+    title: '期待クリック率（CTR）の改善施策',
+    subtitle: '過去のクリック実績を高め、競合比較でクリックされやすい広告に改善します。',
+    category: '広告文・クリエイティブ', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: '「期待されるクリック率」は過去の広告のCTR実績をもとに評価されます。CTRを高めることが、このスコア改善の直接的な手段です。',
+    steps: [
+      '【CTRの低い広告の特定】広告レポートでCTR別に広告をソートし、特に低いものを改善対象とする',
+      '【広告文の感情的訴求強化】「なぜ今選ぶべきか」「他との違いは何か」を明確に打ち出す',
+      '【広告表示オプションの充実】クイックリンク・テキスト補完・コールアウトなどを追加してSERPでの広告占有面積を増やす',
+      '【数字・実績の活用】「満足度98%」「創業20年」「導入2,000社以上」など具体的な信頼指標を見出しに入れる',
+      '【低CTR広告の停止・差し替え】十分なデータ（500インプレッション以上）が蓄積されたCTR下位広告は停止し新しい広告に入れ替える',
+    ],
+    comments: {
+      client: `広告のクリック率が低く、品質インデックスに影響しています。クリックされやすい広告文への改善をご提案します。
+
+ユーザーが検索結果を見た際に思わずクリックしたくなる、具体的な訴求と信頼感を両立した広告文に刷新します。`,
+      internal: `CTR改善は品質インデックスの「期待されるクリック率」に直結。ただし煽り系の広告文はCTR向上してもCVRが下がることがあるため、LP訴求との一貫性を必ず確保。`,
+    }
+  },
+  yr19: {
+    title: '低ボリュームキーワードの拡張と検索クエリー活用',
+    subtitle: '検索ボリュームが少ないキーワードを見直し、より多くの潜在顧客にリーチします。',
+    category: 'キーワード', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: '登録キーワードの検索ボリュームが少ない場合、マッチタイプの拡張・関連KWの追加・既存クエリーレポートからの発掘が有効です。',
+    steps: [
+      '【キーワードアドバイスツールの活用】Yahoo!広告管理ツールのキーワードアドバイスツールで月間検索ボリュームを確認し、関連KWを調査する',
+      '【マッチタイプの変更】完全一致のみの場合はフレーズ一致または絞り込み部分一致を追加して検索範囲を拡大する',
+      '【検索クエリーレポートからKW追加】既存クエリーでCVが取れているが未登録のものをキーワードとして追加登録する',
+      '【ブロードマッチの活用（慎重に）】絞り込み部分一致よりさらに広いリーチが必要な場合に絞り込み部分一致を活用し、検索クエリーを毎週確認する',
+      '【除外KW設定を同時実施】マッチタイプを広げる際は不要な語句への除外KW設定を必ず行い、予算の無駄を防ぐ',
+    ],
+    comments: {
+      client: `登録キーワードの検索ボリュームが少なく、十分なリーチが確保できていません。キーワード戦略の拡張をご提案します。
+
+関連キーワードの追加とマッチタイプの最適化により、より多くの潜在顧客にアプローチできるよう改善します。`,
+      internal: `Yahoo!とGoogleでは検索クエリの傾向が多少異なる（Yahoo!はスマホ比率が高め）。Google Adsのキーワードをそのまま移植するだけでなく、Yahoo!特有のクエリパターンも分析することが重要。`,
+    }
+  },
+  yr20: {
+    title: '除外キーワードの見直しと最適化',
+    subtitle: '過剰な除外設定を解除し、有効なトラフィックへのリーチを回復します。',
+    category: 'キーワード', difficulty: 'mid', effect: '★★★☆☆', timeEstimate: '2〜3日',
+    reason: '過去に設定した除外キーワードが広すぎる場合、本来リーチすべきユーザーを排除している可能性があります。定期的な除外KWの見直しが必要です。',
+    steps: [
+      '【除外KWリストの全件確認】アカウントレベル・キャンペーンレベル・広告グループレベルの除外KWをすべてリストアップする',
+      '【部分一致の除外KWを精査】「広すぎる除外」（例：「無料」を除外→有料サービスへの流入も減少）がないか確認する',
+      '【検索クエリーとの照合】除外KWが実際にどのクエリをブロックしているか、過去の検索クエリーレポートで確認する',
+      '【不要な除外を削除】有効なトラフィックをブロックしている除外KWを削除または範囲を絞る（完全一致除外に変更するなど）',
+      '【除外KW設定の記録化】変更履歴を残し、効果測定後に必要に応じて再設定できるようにする',
+    ],
+    comments: {
+      client: `除外キーワードの設定が厳しすぎるため、本来リーチできるはずのユーザーへの広告表示が制限されています。除外設定の最適化をご提案します。
+
+不要な制限を解除することで、広告の表示機会を回復し、インプレッションとCVの増加が期待できます。`,
+      internal: `除外KWの「緩めすぎ」に注意。削除する前に、そのKWが元々なぜ除外されたのかを確認する（過去の低パフォーマンス対策で設定されたものを誤って削除しないよう）。`,
+    }
+  },
+  yr21: {
+    title: '予算増額によるインプレッション機会の回復',
+    subtitle: '予算不足による機会損失を解消し、より多くの検索ユーザーへリーチします。',
+    category: '予算・キャンペーン管理', difficulty: 'low', effect: '★★★★☆', timeEstimate: '1〜2日',
+    reason: 'Yahoo!広告で「インプレッションシェア損失（予算）」が発生している場合、1日の予算上限に達した時点で広告配信が止まっています。CPAが目標内であれば予算増額は有効です。',
+    steps: [
+      '【インプレッションシェア損失（予算）の確認】損失率を確認し、増額の必要性を定量的に把握する',
+      '【現在のCPA確認】CPAが目標値内であることを確認してから予算増額を実施する',
+      '【段階的な予算増額】一度に大きく増額せず、現在の1.3〜1.5倍程度から開始する',
+      '【予算消化の時間帯確認】広告が何時頃に予算切れになっているかを確認し、重要な時間帯前に消化しきっていないか確認する',
+      '【月次予算上限の設定】月の予算上限を超えないよう、Yahoo!広告の「月額予算上限」設定も合わせて確認する',
+    ],
+    comments: {
+      client: `広告が1日の予算上限に達しており、表示機会を逃しています。予算増額による機会損失の解消をご提案します。
+
+現在の広告効率（CPA）は目標値内で推移しているため、予算を増やすことで効率を維持しつつ成果数の増加が期待できます。`,
+      internal: `Yahoo!広告は配信ペース設定（均等配信/優先配信）もあるため、予算切れの時間帯を確認して配信ペース設定の見直しも合わせて検討する。`,
+    }
+  },
+  yr23: {
+    title: 'クイックリンク・広告表示オプションの充実',
+    subtitle: '広告オプションを活用してSERP上の占有面積を拡大し、CTRを向上させます。',
+    category: '広告表示オプション', difficulty: 'low', effect: '★★★☆☆', timeEstimate: '2〜3日',
+    reason: 'Yahoo!検索広告の広告表示オプション（クイックリンク・テキスト補完・コールアウト・電話番号・住所など）を設定することで、SERP上の広告の視認面積が拡大し、CTRが向上します。設定は無料です。',
+    steps: [
+      '【現在の広告表示オプションの確認】Yahoo!広告管理ツール→「広告表示オプション」で設定状況を確認する',
+      '【クイックリンクの設定】主要サービスページ・LP・問い合わせページへのクイックリンクを4〜8個設定する（各リンクに説明文も追加）',
+      '【テキスト補完の設定】広告見出しの後ろに表示される補足テキストを設定し、訴求を強化する',
+      '【コールアウト表示オプションの追加】「24時間対応」「無料相談」「全国対応」などの強みを短いフレーズで追加する',
+      '【電話番号オプション（電話対応業種向け）】電話問い合わせを重視する業種は電話番号オプションを設定してモバイルからの直電話を促進する',
+    ],
+    comments: {
+      client: `広告表示オプション（クイックリンク・テキスト補完など）の追加をご提案します。
+
+追加費用なしで広告の視認性を高め、ユーザーに複数の選択肢を提供できます。設定するだけでCTRの向上が期待できる施策です。`,
+      internal: `Yahoo!のクイックリンクはGoogleのサイトリンクに相当。テキスト補完はコールアウト表示オプションに近い。各オプションは広告グループ・キャンペーン・アカウントの各レベルで設定可能で、より具体的なものが優先表示される。`,
+    }
+  },
+  yr24: {
+    title: 'サイトリターゲティングの設定と活用',
+    subtitle: 'Yahoo!のオーディエンスリストを活用して、過去の訪問者に再アプローチします。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: 'Yahoo!広告のサイトリターゲティングは、自社サイトを訪問したユーザーに対して検索広告でも優先的に表示する機能です。一度検討したユーザーへの再アプローチはCVRが高い傾向にあります。リストは最低100人以上の蓄積が必要です。',
+    steps: [
+      '【Yahoo!タグの確認】サイトリターゲティングにはYahoo!タグ（サイトジェネラルタグ）の設置が必要。未設置の場合は先にタグを設置する',
+      '【オーディエンスリストの作成】Yahoo!広告管理ツール→「オーディエンスリスト」→「ウェブサイトトラフィック」でリストを作成する（全訪問者・特定ページ訪問者など）',
+      '【リスト規模の確認】リストに100人以上蓄積されていることを確認する（未満の場合は蓄積を待つ）',
+      '【入札調整の設定】サイト訪問者リストをキャンペーン・広告グループに追加し、入札調整で入札を引き上げる（+20〜50%程度から開始）',
+      '【専用広告文の作成】リターゲティングユーザー向けに「再来店・再検討を促す」専用の広告文を作成する',
+    ],
+    comments: {
+      client: `過去にサイトを訪問したユーザーへの再アプローチ（サイトリターゲティング）の設定をご提案します。
+
+一度検討してくださったユーザーは成約率が高い傾向があります。このユーザー層への広告入札を強化することで、効率的にコンバージョンを増やせます。`,
+      internal: `Yahoo!のオーディエンスリストはGoogle AdsのRLSAに相当。リスト有効期限は最大540日（設定可能）。CPAが低い傾向のリストには積極的に高入札調整をかける。`,
+    }
+  },
+  yr25: {
+    title: '時間帯・デバイス・地域別入札調整の最適化',
+    subtitle: '成果の出るセグメントを特定し、入札調整で費用対効果を最大化します。',
+    category: '入札調整', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: '特定の時間帯・デバイス・地域に偏ったコストがある場合、それらのセグメントでの費用対効果を把握することで、コスト削減または集中投資の判断ができます。',
+    steps: [
+      '【セグメント別レポートの作成】時間帯・デバイス・地域（都道府県）別のCV数・CPAを確認する',
+      '【高CPA・低CVRセグメントの特定】CPAが目標の150%超かつCVが少ないセグメントへの入札を下げる（-30〜-50%）',
+      '【高パフォーマンスセグメントへの集中】CPAが目標を大幅に下回るセグメントへの入札を引き上げる（+20〜50%）',
+      '【デバイス別の最適化】スマホとPCでCVRが大きく異なる場合、CVRが低いデバイスへの入札調整を行う',
+      '【週次でのモニタリング】入札調整後、週次でCPA変動を確認して必要に応じて微調整を行う',
+    ],
+    comments: {
+      client: `時間帯・デバイス・地域によって広告効率に大きなばらつきがあります。セグメント別の入札最適化をご提案します。
+
+効果の高いセグメントに広告費を集中させ、効果の低いセグメントへの無駄な支出を削減します。`,
+      internal: `Yahoo!広告は日本のスマホ利用率が高いためモバイル比率に注意。BtoB業種は平日日中にCV集中することが多い。地域調整はGoogleより設定可能な粒度が細かい点を活かす。`,
+    }
+  },
+  yr27: {
+    title: 'マイクロコンバージョン（マイクロCV）の設定',
+    subtitle: '小さな行動を計測し、スマートビディングの学習データを拡充します。',
+    category: '計測・トラッキング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '2〜4日',
+    reason: 'メインのCVが少ない場合（週30件未満）、マイクロCVを設定することで自動入札の学習データを補完できます。マイクロCVとは「特定ページへの訪問」「電話ボタンクリック」「動画視聴50%」などメインCVより多く発生する行動です。',
+    steps: [
+      '【マイクロCVの定義】メインCVに繋がりやすい中間行動をリストアップする（例：料金ページ閲覧・お問い合わせページ到達・動画再生など）',
+      '【Yahoo!タグへのイベント追加】各マイクロCVをYahoo!タグのイベントとして設定する',
+      '【GTMでの実装（推奨）】GTMを使用している場合、各マイクロCVのトリガーとタグをGTM内で設定してタグを一元管理する',
+      '【コンバージョン設定での分類】Yahoo!広告管理ツールで各CVを「主要なコンバージョン」（入札最適化に使う）か「補助的なコンバージョン」（参考）に分類する',
+      '【データ蓄積と効果確認】2〜4週間後にマイクロCVのデータが蓄積されたか確認し、自動入札の改善状況をモニタリングする',
+    ],
+    comments: {
+      client: `コンバージョンに至る手前の行動（マイクロコンバージョン）の計測設定をご提案します。
+
+問い合わせや購入だけでなく、「料金ページの閲覧」や「電話ボタンのクリック」なども計測することで、Yahoo!広告の自動入札の精度が向上し、最終的なコンバージョン増加につながります。`,
+      internal: `Yahoo!広告のマイクロCV設定はGoogleと同様の考え方。入札最適化シグナルとして使う場合は「コンバージョン」に設定し、参考計測のみの場合は「ウェブサイトへのアクセス」タイプで設定する。`,
+    }
+  },
+  yr28: {
+    title: 'ブランドキャンペーンの分離と保護',
+    subtitle: '自社ブランド名のキーワードを独立したキャンペーンに分離し、ブランド流入を確実に確保します。',
+    category: 'アカウント構造', difficulty: 'low', effect: '★★★★☆', timeEstimate: '1〜2日',
+    reason: 'ブランドキーワード（自社社名・商品名）は一般キーワードに比べてCPCが低く・CVRが高い特性があります。一緒のキャンペーンにすると予算・入札管理が複雑になり、ブランドへのアクセスを競合に奪われるリスクも高まります。',
+    steps: [
+      '【ブランドKWの特定】自社社名・サービス名・商品名・URLなどブランドに関連するKWをすべてリストアップする',
+      '【専用キャンペーンの作成】「ブランドキャンペーン」として独立したキャンペーンを作成し、予算・入札を別途設定する',
+      '【既存キャンペーンへの除外KW設定】一般キャンペーンにブランドKWを除外として追加し、予算の食い合いを防ぐ',
+      '【ブランドキャンペーンの入札設定】ブランドKWは検索意図が明確なため、高めの入札で1位表示を維持する',
+      '【月次パフォーマンス確認】ブランドvs一般キャンペーンのCPA・CVRを比較してROIを把握する',
+    ],
+    comments: {
+      client: `自社ブランド名での検索に対して、専用のキャンペーンを設置することをご提案します。
+
+ブランド名での検索はすでに自社に興味を持っているユーザーのため、CVRが高く低コストで成果が取れます。現在の混在状態を整理することで、広告効率と管理のしやすさを改善します。`,
+      internal: `Yahoo!でも自社ブランドKWへの競合の広告出稿は発生する（商標登録があっても原則出稿可能）。ブランドキャンペーンを独立させて常に上位表示を確保することが重要。`,
+    }
+  },
+  yr29: {
+    title: '競合ブランドキーワードへの出稿戦略',
+    subtitle: '競合社名を検索しているユーザーへアプローチし、比較検討段階での獲得を目指します。',
+    category: 'アカウント構造', difficulty: 'high', effect: '★★★☆☆', timeEstimate: '1〜2週間',
+    reason: '競合ブランド名で検索するユーザーは比較検討中の可能性が高く、自社への乗り換え機会があります。ただし競合ブランド名を広告文（見出し・説明文）に使用することは商標権侵害になりうるため、広告文での使用は避け、キーワードとしてのみ使用する必要があります。',
+    steps: [
+      '【競合KWの調査】出稿したい競合ブランド名を特定し、検索ボリュームと推定CPCをキーワードアドバイスツールで確認する',
+      '【専用キャンペーンの作成】競合ブランドKW専用のキャンペーンを作成し、予算・入札を分離管理する',
+      '【広告文の作成（商標に注意）】広告文に競合ブランド名を記載しないこと。自社のメリット・差別化を訴求する内容にする',
+      '【比較訴求LPの準備】競合との比較表を掲載したLP（比較ページ）を用意し、訴求の説得力を高める',
+      '【パフォーマンスのモニタリング】競合KWはCPCが高くなりやすいため、CPAを毎週確認して採算性が取れているか判断する',
+    ],
+    comments: {
+      client: `競合他社名での検索ユーザーへのアプローチをご提案します。
+
+競合と比較検討しているユーザーに、自社の強みを直接訴求できる機会です。適切な戦略で実施することで、新規顧客獲得の追加チャネルになります。`,
+      internal: `競合ブランドKWは広告文への競合名記載は不可だが、キーワードとしての使用はYahoo!規約上問題なし（ただし商標権者から申告されると配信停止になるケースあり）。CPCが一般KWより高くなることが多いため費用対効果を慎重に検証。`,
+    }
+  },
+  yr30: {
+    title: '品質インデックス総合改善プラン',
+    subtitle: '3つの構成指標を総合的に改善し、Yahoo!広告全体の品質を底上げします。',
+    category: '品質インデックス', difficulty: 'high', effect: '★★★★★', timeEstimate: '2〜4週間',
+    reason: '品質インデックスが全体的に低い場合、広告の適合性・期待クリック率・LPの利便性を同時並行で改善するアプローチが最も効果的です。品質が上がるとCPC低下・順位向上・CPAの改善が連鎖的に起きます。',
+    steps: [
+      '【現状スコアの記録】改善前の品質インデックス・CTR・CPC・CPAを記録してベースラインを設定する',
+      '【優先KWの選定】コストが高い・CV数が多い・スコアが低い、の3条件を満たすKWを最優先改善対象とする',
+      '【広告グループの再編】優先KWを専用広告グループに移動し、そのKWに特化した広告文を3〜4パターン作成する',
+      '【LP改善を並行実施】広告グループ改善と同時にLPの表示速度・コンテンツ・モバイル対応を改善する',
+      '【4週間後の効果測定】改善前後で品質インデックス・CTR・CPC・CPAを比較し、改善効果を定量評価する',
+    ],
+    comments: {
+      client: `品質インデックスの全体的な底上げにより、広告効率を改善するプランをご提案します。
+
+品質インデックスが改善すると、同じ予算でより上位に表示され、クリック単価の低下と成果数の増加が同時に期待できます。`,
+      internal: `品質インデックス改善は即効性より中長期的な効果。最低4週間は変更後の経過観察を続ける。KW・広告・LPの3つを同時に改善するのが最速だが、変更が多すぎると要因特定が難しくなるため、変更ログを必ず残す。`,
+    }
+  },
+  yr31: {
+    title: '広告グループ構造の最適化',
+    subtitle: '1テーマ1広告グループの原則でアカウント構造を整理し、管理効率と広告品質を改善します。',
+    category: 'アカウント構造', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: '1つの広告グループに複数テーマのキーワードが混在すると、広告文がどのKWにも完全に一致しなくなり、品質インデックスが全体的に低下します。テーマ別に細分化することで広告の適合性が向上します。',
+    steps: [
+      '【現在のアカウント構造の棚卸し】全キャンペーン・広告グループの構成をスプレッドシートに書き出す',
+      '【テーマ別グルーピングの設計】同じ検索意図・ニーズを持つKWを同じグループに、異なる意図は別グループに再編する',
+      '【広告グループの分割作業】混在しているグループを新しい構造に沿って分割し、各グループ専用の広告文を作成する',
+      '【除外KWの整理】分割後に広告グループ間でのKWの重複や競合が発生しないよう除外KWを適切に設定する',
+      '【新旧構造の比較検証】旧構造を一定期間（2週間）残してパフォーマンスを比較し、新構造の優位性を確認してから旧グループを停止する',
+    ],
+    comments: {
+      client: `広告グループの構造を最適化することをご提案します。
+
+現在、1つの広告グループに複数テーマのキーワードが混在しているため、広告の関連性が低くなっています。テーマ別に整理することで品質インデックスの向上とCPC低下が期待できます。`,
+      internal: `構造最適化は一度に全部変更しない。影響が大きいキャンペーンから順番に段階的に実施。変更前後のデータ比較のため、変更日をキャンペーンメモに必ず記録する。`,
+    }
+  },
+  yr32: {
+    title: '検索クエリー定期レビューの仕組み化',
+    subtitle: '週次の検索クエリーチェックをルーティン化し、無駄な広告費を継続的に削減します。',
+    category: 'キーワード管理', difficulty: 'low', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: 'Yahoo!検索広告では設定したキーワードに対して予想外のクエリで広告が表示されることがあります。週次の検索クエリーレビューで不要なクエリへの除外KW追加と有望なクエリのKW登録を継続することが、長期的なパフォーマンス維持の鍵です。',
+    steps: [
+      '【定期レポート設定】Yahoo!広告管理ツール→「レポート」→「検索クエリーレポート」を毎週月曜に自動配信するよう設定する',
+      '【チェック観点の定義】①無関係なクエリ（除外KW追加）②CVがあるが未登録のクエリ（KW追加）③CVRが高いクエリ（入札引き上げ）の3点を確認する',
+      '【共有除外リストへの追加】無関係なKWはアカウントレベルの共有除外リストに追加し、全キャンペーンに自動適用する',
+      '【新規KW追加のルール化】3クリック以上でCVなし・コスト500円以上のクエリを除外候補とするなど、判断基準を明文化する',
+      '【月次レポートへの記録】毎月「追加KW数・除外KW数・発掘した新規CVクエリ」を記録し、改善の可視化と引き継ぎを可能にする',
+    ],
+    comments: {
+      client: `検索クエリーレポートの定期レビューをルーティン化することをご提案します。
+
+毎週確認することで、関連性のない検索への広告費の無駄を継続的に防ぎ、新しい有効なキーワードの発掘も行えます。`,
+      internal: `自動ルールやスクリプトを使った除外KW自動追加も有効。ただしYahoo!広告のAPIを使ったスクリプト機能はGoogleに比べて制限があるため、手動レビューと組み合わせる。`,
+    }
+  },
+};
+
+// ============================================================
+// META QUESTIONS
+// ============================================================
+const QUESTIONS_META = {
+  mq1: {
+    step: 1, label: 'STEP 1 / 課題の特定',
+    text: '最も改善したい課題は何ですか？',
+    desc: 'Meta広告（Facebook / Instagram）のキャンペーンで最も困っている問題を選んでください。',
+    options: [
+      { id:'a', text:'コンバージョンが少ない', detail:'問い合わせ・購入・リード獲得などが取れない', icon:'🎯', next:'mq2' },
+      { id:'b', text:'クリック数・エンゲージメントが少ない', detail:'広告は表示されているがクリックされない', icon:'👆', next:'mq6' },
+      { id:'c', text:'コスト・CPAが高い', detail:'CPMやCPCが高く費用対効果が悪い', icon:'💰', next:'mq10' },
+      { id:'d', text:'リーチ・インプレッションが少ない', detail:'広告がほとんど表示されない・オーディエンスが狭い', icon:'👁️', next:'mq14' },
+    ]
+  },
+  mq2: {
+    step: 2, label: 'STEP 2 / 計測確認',
+    text: 'MetaピクセルまたはCAPI（コンバージョンAPI）の設定状況を教えてください。',
+    desc: 'Meta Events Manager（旧：ピクセルダッシュボード）で計測の状況を確認してください。',
+    options: [
+      { id:'a', text:'Metaピクセルが未設定または計測に問題がある', detail:'CVが計測されていないかイベントが発火していない', icon:'⚠️', next:'mr1' },
+      { id:'b', text:'計測は正常だが広告セットが「学習フェーズ」中', detail:'「学習フェーズ」または「学習フェーズ制限」と表示されている', icon:'🔄', next:'mr2' },
+      { id:'c', text:'計測正常・学習完了だがCVが少ない', detail:'配信は安定しているが目標のCV数に届かない', icon:'📉', next:'mq3' },
+    ]
+  },
+  mq3: {
+    step: 3, label: 'STEP 3 / オーディエンス',
+    text: 'ターゲットオーディエンスの設定状況を教えてください。',
+    desc: 'オーディエンスサイズとターゲティングの組み合わせを確認してください。',
+    options: [
+      { id:'a', text:'オーディエンスが狭すぎる（サイズ小・類似活用なし）', detail:'推定リーチが少なく潜在顧客にリーチできていない', icon:'🔭', next:'mr3' },
+      { id:'b', text:'オーディエンスは広いがCVに繋がっていない', detail:'表示はされているが質の高いユーザーに届いていない', icon:'🎯', next:'mq4' },
+    ]
+  },
+  mq4: {
+    step: 3, label: 'STEP 3 / クリエイティブ・配信最適化',
+    text: 'クリエイティブと配信最適化の状況を教えてください。',
+    desc: '広告の鮮度と配信最適化イベントを確認してください。',
+    options: [
+      { id:'a', text:'クリエイティブが古い・頻度が高い（疲弊している）', detail:'同じ広告を繰り返し表示しすぎてCTRが落ちている', icon:'😴', next:'mr4' },
+      { id:'b', text:'配信最適化イベントが「購入」「申込み」など上位すぎる', detail:'CVが少なく機械学習のシグナルが不足している', icon:'📡', next:'mr5' },
+    ]
+  },
+  mq6: {
+    step: 2, label: 'STEP 2 / 状況確認',
+    text: 'クリック・エンゲージメントが少ない主な原因は何だと思いますか？',
+    desc: 'Meta広告マネージャーのクリエイティブ別レポートで確認してください。',
+    options: [
+      { id:'a', text:'クリエイティブ（画像・動画）の魅力が低い', detail:'ビジュアルやコピーでユーザーの目を引けていない', icon:'🖼️', next:'mr6' },
+      { id:'b', text:'オーディエンスとクリエイティブの組み合わせが合っていない', detail:'ターゲットにとって関連性の低い広告が表示されている', icon:'🎭', next:'mr7' },
+    ]
+  },
+  mq10: {
+    step: 2, label: 'STEP 2 / コスト分析',
+    text: 'コストが高い主な原因はどれですか？',
+    desc: 'Meta広告マネージャーのブレークダウン機能でコスト構造を確認してください。',
+    options: [
+      { id:'a', text:'CPM（1,000回表示あたりコスト）が高い', detail:'オークション競争が激しく表示コストが高い', icon:'📊', next:'mr8' },
+      { id:'b', text:'CTRが低いためCPCが高い', detail:'表示はされているがクリックされない', icon:'💸', next:'mr9' },
+      { id:'c', text:'CPAが高い（CVに繋がりにくい）', detail:'クリックはあるがコンバージョンしない', icon:'📉', next:'mr10' },
+    ]
+  },
+  mq14: {
+    step: 2, label: 'STEP 2 / リーチ分析',
+    text: 'リーチが少ない主な原因はどれですか？',
+    desc: 'オーディエンスサイズと予算・入札設定を確認してください。',
+    options: [
+      { id:'a', text:'オーディエンスが狭すぎる・複数広告セットが重複', detail:'ターゲット設定が厳しすぎるかオーバーラップが発生', icon:'🎯', next:'mr11' },
+      { id:'b', text:'予算・入札設定に問題がある', detail:'予算不足または入札戦略が配信に合っていない', icon:'💰', next:'mr12' },
+    ]
+  },
+};
+
+// ============================================================
+// META RESULTS
+// ============================================================
+const RESULTS_META = {
+  mr1: {
+    title: 'MetaピクセルとCAPIの設定・修正',
+    subtitle: '正確な計測基盤の構築がMeta広告最適化の大前提です。',
+    category: '計測・トラッキング', difficulty: 'mid', effect: '★★★★★', timeEstimate: '1〜3日',
+    reason: 'Metaピクセルが正しく設置されていないと、コンバージョン最適化ができないだけでなく、カスタムオーディエンスや類似オーディエンスの作成にも影響します。iOS14以降のATT（アプリ追跡の透明性）フレームワークの影響でピクセルだけでは計測が不完全なため、CAPI（コンバージョンAPI）との併用が強く推奨されます。',
+    steps: [
+      '【Events Managerでの確認】Meta広告マネージャー→「Events Manager」でピクセルのステータスと直近のイベント受信状況を確認する',
+      '【イベントの発火確認】Chrome拡張機能「Meta Pixel Helper」でサイト上のイベントが正しく発火しているか確認する（購入=Purchase、リード=Lead、問い合わせ=Contact）',
+      '【CAPIの設定】CAPI（コンバージョンAPI）をサーバーサイドで設定し、ピクセルと合わせてシグナルの重複排除IDを設定する',
+      '【イベントマッチング品質の確認】Events Managerのイベントマッチング品質スコアを確認し、7以上を目標にメールや電話番号などのパラメータを追加する',
+      '【テストイベントツールの活用】Events Managerの「テストイベント」機能で実際にCVアクションを実行し、正しく計測されているか検証する',
+    ],
+    comments: {
+      client: `Meta広告のコンバージョン計測に問題が見つかりました。
+
+現在の設定では広告の成果が正確に把握できていないため、まず計測基盤の修正を最優先で行います。特にiOS14以降の環境変化に対応するため、サーバーサイド計測（CAPI）の設定も合わせて実施します。`,
+      internal: `ピクセルとCAPIの重複排除はevent_id（イベントID）を両方に渡すことで実装。GTMを使用している場合はサーバーサイドGTMコンテナを使ったCAPI実装が管理しやすい。イベントマッチング品質8以上を目指すとCV計測の精度が大幅に向上する。`,
+    }
+  },
+  mr2: {
+    title: '学習フェーズの安定化（50件/週の確保）',
+    subtitle: '広告セットを週50コンバージョン以上に最適化し、機械学習の効果を最大化します。',
+    category: '入札・配信最適化', difficulty: 'mid', effect: '★★★★★', timeEstimate: '2〜4週間',
+    reason: 'Meta広告の機械学習は、広告セットごとに週50件以上のCVがないと「学習フェーズ」から抜け出せず、最適な配信ができません。頻繁な設定変更（入札・予算・クリエイティブ・オーディエンスの変更）も学習をリセットさせます。',
+    steps: [
+      '【現在の学習フェーズステータス確認】広告マネージャーの「配信」列で「学習フェーズ」「学習フェーズ制限」「アクティブ」のいずれかを確認する',
+      '【週次CVの計算】広告セットの週間CV数を計算し、50件に対して何%達成しているか把握する',
+      '【配信最適化イベントの変更（CV不足の場合）】週50件に満たない場合は、より多く発生するイベントへ最適化を切り替える（例：Purchase→AddToCart→ViewContent）',
+      '【広告セットの統合】学習をリセットしないよう、類似したターゲティングの広告セットを統合してCV数を集約する',
+      '【2週間は設定変更を最小限に】学習安定化中は入札・予算の大幅変更・クリエイティブの追加削除を最小限にして学習を進める',
+    ],
+    comments: {
+      client: `現在の広告セットが「学習フェーズ」にある状態のため、最適化をご提案します。
+
+Meta広告の機械学習には週50件以上のコンバージョンデータが必要です。達成できていない場合、より発生頻度の高いイベントに最適化を変更することで、機械学習を安定させて配信効率を向上させます。`,
+      internal: `学習フェーズ安定化の3つのアプローチ：①最適化イベントをファネル上位に変更、②広告セットの統合によるCV集約、③CBO（キャンペーン予算最適化）への切り替え。変更直後は一時的にCPAが上がることがあるため、2週間の経過観察が必要。`,
+    }
+  },
+  mr3: {
+    title: '類似オーディエンスの活用とターゲット拡張',
+    subtitle: 'CVユーザーに似た潜在顧客を類似オーディエンスで自動発見し、リーチを拡大します。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: 'Metaの類似オーディエンス（Lookalike）は、コンバージョンやエンゲージメントをしたユーザーに行動特性が似たユーザーをAIが自動発見する機能です。詳細ターゲティングのみに頼るより、質の高い潜在顧客に大量リーチできます。',
+    steps: [
+      '【ソースオーディエンスの確認】類似の元データとなるカスタムオーディエンスを確認する。CV数が最低100人（理想1,000人以上）必要',
+      '【類似オーディエンスの作成】広告マネージャー→「オーディエンス」→「類似オーディエンス」→ソース・地域・類似度(1〜10%)を設定する',
+      '【類似度の選択】1%は最も似ているが規模が小さい。予算が少ない場合は1〜2%から開始し、スケールしたい場合は3〜5%に広げる',
+      '【Advantage+オーディエンスの検討】Metaが推奨するAdvantage+オーディエンス（AI自動最適化）を試験的に使用し、手動設定と比較する',
+      '【オーディエンスオーバーラップの確認】既存広告セットと新しい類似オーディエンスが重複していないか「オーディエンスオーバーラップ」ツールで確認する',
+    ],
+    comments: {
+      client: `類似オーディエンスを活用したターゲット拡張をご提案します。
+
+現在の詳細ターゲティングだけでは潜在顧客へのリーチに限界があります。過去のコンバージョンユーザーに似た新規ユーザーをMetaのAIが自動発見することで、質の高いリーチを拡大できます。`,
+      internal: `類似オーディエンスのソースは「コンバージョンユーザー」が最高品質だが、数が少ない場合は「高LTV顧客」「サイト訪問者の上位20%（滞在時間等で絞り込み）」などを活用。日本での1%類似はおよそ50〜80万人規模。`,
+    }
+  },
+  mr4: {
+    title: 'クリエイティブリフレッシュ（広告疲弊対策）',
+    subtitle: '広告の頻度と関連度スコアを確認し、パフォーマンスが低下したクリエイティブを入れ替えます。',
+    category: 'クリエイティブ', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜7日',
+    reason: 'Meta広告は同じオーディエンスに同じクリエイティブを繰り返し表示することで「広告疲弊（Creative Fatigue）」が発生します。頻度（フリークエンシー）が3〜5を超えるとCTRが低下しCPAが上昇します。定期的なクリエイティブの更新が必要です。',
+    steps: [
+      '【頻度（フリークエンシー）の確認】広告マネージャーで「頻度」列を追加し、3以上の広告セットを特定する',
+      '【関連度診断スコアの確認】「品質ランキング」「エンゲージメント率ランキング」「コンバージョン率ランキング」を確認し、「平均以下」のクリエイティブを特定する',
+      '【新規クリエイティブの制作】既存の訴求と異なる切り口で3〜5パターンの新しいクリエイティブを制作する（静止画・動画・カルーセルのフォーマット多様化も有効）',
+      '【A/Bテストの実施】旧クリエイティブと新クリエイティブをA/Bテスト機能で比較し、統計的に優位な結果が出たら切り替える',
+      '【定期更新スケジュールの策定】頻度が2.5を超えたら新クリエイティブへの切り替えを検討するルールを設定する',
+    ],
+    comments: {
+      client: `広告クリエイティブの疲弊が発生しており、パフォーマンスが低下しています。クリエイティブのリフレッシュをご提案します。
+
+同じ広告を繰り返し見せることでユーザーが反応しなくなっています。新しいビジュアルとメッセージの広告に切り替えることで、CTRとCVRの回復が期待できます。`,
+      internal: `クリエイティブ疲弊の判断基準：①頻度3以上かつCTR低下、②関連度スコアが「平均以下」、③CPAが過去2週間比20%以上悪化。クリエイティブの更新はオーディエンスごとに段階的に行うこと。`,
+    }
+  },
+  mr5: {
+    title: '配信最適化イベントのファネル見直し',
+    subtitle: 'CV数に合わせた配信最適化イベントを設定し、学習フェーズを安定させます。',
+    category: '入札・配信最適化', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: '「購入」「申込み」など発生頻度が低いイベントで最適化している場合、機械学習に必要なデータ（週50件）が蓄積されず学習フェーズが安定しません。ファネルの上位イベントに変更することで学習データを増やし、最終的にCV数増加に繋げます。',
+    steps: [
+      '【現在の最適化イベントの確認】広告セットの「最適化と配信」→「最適化対象のイベント」を確認する',
+      '【ファネル別の週次CV数を確認】Events Managerで各イベントの週次発生数を確認し、50件を超えるイベントを特定する',
+      '【最適化イベントの変更】例：週次Purchase<10件→AddToCart、週次申込み<10件→LandingPageView や ViewContent に変更する',
+      '【バリューオプティマイゼーションの検討】ECの場合、購入金額データが取得できていれば「コンバージョン値の最大化」入札に切り替えて高LTV顧客を優先獲得する',
+      '【段階的にファネル下位へ移行】学習が安定したら（週50件達成）より下位のイベントに最適化を戻す計画を立てる',
+    ],
+    comments: {
+      client: `配信最適化イベントの見直しをご提案します。
+
+現在の設定では機械学習に必要なデータが十分集まらない状態です。より発生頻度の高いアクションに最適化を変更することで、Meta広告のAIが正しく機能するようになり、最終的なコンバージョン数の増加が期待できます。`,
+      internal: `購入最適化でCV週10件未満は学習フェーズを抜けられない。イベントを上げる場合はAddToCart→InitiateCheckout→Purchase の順でファネルを確認。Value最適化は購入データが7日以上・100件以上ある場合に検討。`,
+    }
+  },
+  mr6: {
+    title: 'クリエイティブ改善とA/Bテスト実施',
+    subtitle: 'ユーザーの目を引くビジュアルとコピーで、クリック率・エンゲージメントを向上させます。',
+    category: 'クリエイティブ', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: 'Meta広告ではユーザーがフィードをスクロールする中でコンテンツと共存するため、0.5秒でユーザーの目を止められるクリエイティブが必要です。動画は最初の3秒、静止画はファーストビューが勝負です。',
+    steps: [
+      '【現在のクリエイティブのCTR分析】広告マネージャーでクリエイティブ別CTRを確認し、低いものを特定する',
+      '【競合・参考事例のリサーチ】Metaの「広告ライブラリ」で競合他社の広告を調査し、うまくいっているビジュアルパターンを把握する',
+      '【動画の冒頭3秒を改善】動画広告の場合、最初の3秒で「何の広告か」が伝わるよう、インパクトのある映像やテキストオーバーレイを追加する',
+      '【縦型フォーマット（9:16）の活用】スマホのフルスクリーン（Reels/ストーリーズ）に最適な9:16縦型クリエイティブを制作する',
+      '【A/Bテストの設定】Meta広告マネージャーの「A/Bテスト」機能でクリエイティブを比較し、2週間後に勝者を本番配信に採用する',
+    ],
+    comments: {
+      client: `クリエイティブの改善とA/Bテストの実施をご提案します。
+
+Meta広告ではクリエイティブの質がパフォーマンスの最大の決め手になります。新しいビジュアルとメッセージのパターンを検証し、最も成果が出るクリエイティブを特定します。`,
+      internal: `Metaのクリエイティブ効果計測は広告ライブラリやCreative Hubのモックアップを活用。動画は「3秒再生率」「再生完了率」「フック率（3秒再生÷インプレッション）」でクリエイティブの初動を評価する。`,
+    }
+  },
+  mr7: {
+    title: 'オーディエンスとクリエイティブのマッチング改善',
+    subtitle: 'ターゲットオーディエンスに最適なメッセージとビジュアルを届けます。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: 'オーディエンスとクリエイティブが一致していない場合、関連度スコアが低くCPMが高くなります。若年層向けのカジュアルなビジュアルをシニア層に配信したり、BtoBサービスの広告をBtoCオーディエンスに届けたりしていないか確認が必要です。',
+    steps: [
+      '【オーディエンスセグメントの整理】年齢・性別・興味関心・行動履歴ごとにオーディエンスをセグメント化する',
+      '【セグメント別のパフォーマンス確認】ブレークダウン機能で年齢・性別・配置ごとのCTR・CPAを確認し、最もパフォーマンスが良いセグメントを特定する',
+      '【クリエイティブのセグメント最適化】各オーディエンスセグメントに合わせたメッセージ・ビジュアルの広告を制作する（例：若年層向け=UGC風動画、シニア向け=安心感・実績訴求）',
+      '【ダイナミッククリエイティブの活用】複数の見出し・説明文・画像をアップロードし、Metaが自動で最適な組み合わせを配信するダイナミッククリエイティブを試験導入する',
+      '【配置の最適化】フィード・ストーリーズ・Reels・右側広告など配置ごとにパフォーマンスを確認し、効率の良い配置に集中する',
+    ],
+    comments: {
+      client: `ターゲットオーディエンスと広告クリエイティブのマッチングを改善することをご提案します。
+
+各ユーザー層に最適なメッセージを届けることで、広告の関連性スコアが向上し、より低いコストで質の高いリーチが可能になります。`,
+      internal: `ダイナミッククリエイティブは複数バリエーションを一括テストできる効率的な手法。ただし効果が高い組み合わせが特定できた後は、その組み合わせで固定した通常広告に切り替えることを推奨。`,
+    }
+  },
+  mr8: {
+    title: 'CPM低減策（配置最適化・オーディエンス見直し）',
+    subtitle: '競合の激しいオーディエンスへの依存を減らし、配信コストを最適化します。',
+    category: '入札・配信最適化', difficulty: 'mid', effect: '★★★☆☆', timeEstimate: '1〜2週間',
+    reason: 'CPMはオークション競争が激しいほど高くなります。人気オーディエンス（25-34歳女性、高収入層など）や競合が集中する配置では特にCPMが高騰します。配置・オーディエンス・配信時間の最適化でCPMを下げられます。',
+    steps: [
+      '【配置別CPMの確認】ブレークダウン→「配置」でFacebook/Instagram別・配置別のCPMを確認する',
+      '【CPMが低い配置への集中】Reels・ストーリーズはフィードより競争が少なくCPMが低い場合がある。それぞれの配置に最適化したクリエイティブを制作して集中する',
+      '【オーディエンスの見直し】競争が激しい人気オーディエンスから、類似度を下げる（1%→3%）またはAdvantage+オーディエンスに切り替えて競争プールを変える',
+      '【配信時間の調整】競合が少ない時間帯（深夜・早朝など）を特定し、CVが取れる範囲で配信スケジュールを調整する',
+      '【キャンペーン目標の見直し】リーチ・ブランド認知などの目標のキャンペーンは特にCPMが重要。コンバージョン目標に変更できるか検討する',
+    ],
+    comments: {
+      client: `広告の表示コスト（CPM）が高くなっており、費用対効果に影響しています。配信最適化によるCPM削減をご提案します。
+
+競合が少ない配置・オーディエンス・時間帯に配信を最適化することで、同じ予算でより多くのユーザーにリーチできるよう改善します。`,
+      internal: `CPM高騰の主要因：①競合他社の入札増加、②オーディエンスサイズが小さすぎる、③季節性（BFや年末など）。短期的なCPM変動と構造的な高騰を区別して対応策を判断する。`,
+    }
+  },
+  mr9: {
+    title: 'CTR改善によるCPC低減',
+    subtitle: 'クリエイティブとランディングページの質を上げてCTRを高め、実質的なCPCを下げます。',
+    category: 'クリエイティブ', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '1〜2週間',
+    reason: 'Meta広告のCPCはCPM÷CTRで決まります。CTRを2倍にすればCPCは半減します。クリエイティブの初動（フック）と関連度スコアを改善することがCPC低減の最も確実な方法です。',
+    steps: [
+      '【クリエイティブ別CTRの確認】広告マネージャーでリンクCTR（リンクのクリック率）を確認し、低いクリエイティブを特定する',
+      '【フック（最初の1〜3秒/ファーストビュー）の改善】動画は最初の3秒・静止画はファーストビューで明確な価値提案が伝わるよう改善する',
+      '【テキストオーバーレイの活用】動画や画像に直接テキストを入れることで、音声オフでもメッセージが伝わるようにする',
+      '【CTA（行動喚起ボタン）の最適化】「詳しくはこちら」より「今すぐ申し込む」「無料で試す」など具体的なCTAに変更する',
+      '【ランディングページとの一貫性確認】広告クリック後のLPが広告の訴求と一致しているか確認し、不一致による直帰を防ぐ',
+    ],
+    comments: {
+      client: `広告のクリック率が低くCPCが高くなっています。クリエイティブ改善によるCPC低減をご提案します。
+
+ユーザーが広告を見た瞬間に「自分に関係ある」と感じられるビジュアルとメッセージに改善することで、クリック率の向上とCPC削減を目指します。`,
+      internal: `CTR改善ターゲット：リンクCTR 1%以上（フィード）、0.5%以上（ストーリーズ）を目安。ただし業種によって大きく異なる。CTRのみを追う煽り系クリエイティブは直帰率が高くなるため、クリック後のCVRも合わせてモニタリングする。`,
+    }
+  },
+  mr10: {
+    title: 'リターゲティング強化（カスタムオーディエンス活用）',
+    subtitle: 'サイト訪問者・動画視聴者などのウォームオーディエンスへの再アプローチを強化します。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★★☆', timeEstimate: '3〜5日',
+    reason: '一度サイトを訪問したユーザーや動画を視聴したユーザーは、初めて広告を見るユーザーに比べてCVRが大幅に高い傾向があります。これらのウォームオーディエンスへのリターゲティングはCPA改善に最も効果的な施策の一つです。',
+    steps: [
+      '【カスタムオーディエンスの作成】広告マネージャー→「オーディエンス」→「カスタムオーディエンス」でウェブサイト訪問者・動画視聴者のリストを作成する',
+      '【セグメント別リターゲティングの設定】「LPを訪問したがCVしなかった」「商品ページを閲覧した」「カートに追加したが購入しなかった」などセグメント別にリストを作成する',
+      '【リターゲティング専用広告の作成】初回接触とは異なるメッセージ（「まだ迷っていますか？」「期間限定キャンペーン」など）の専用広告を作成する',
+      '【リターゲティングの除外設定】すでにCVしたユーザーをリターゲティングから除外し、無駄なインプレッションを削減する',
+      '【リターゲティング期間の最適化】購買サイクルに合わせてリスト期間（7日・30日・90日）を設定し、鮮度の高いリストを優先する',
+    ],
+    comments: {
+      client: `サイト訪問者や広告視聴者への再アプローチ（リターゲティング）の強化をご提案します。
+
+一度自社に興味を持ったユーザーへの再アプローチは、新規ユーザー向け広告に比べてコンバージョン率が高い傾向があります。効率的なリターゲティング設定で費用対効果を改善します。`,
+      internal: `Metaのリターゲティングはピクセルの計測精度がそのまま精度に直結する。iOS14以降は7日間のウィンドウが主流となっているため、30日以上前の訪問者リストの精度が下がっている点に留意。CAPI設定済みであれば精度が向上する。`,
+    }
+  },
+  mr11: {
+    title: 'オーディエンスオーバーラップの解消と規模拡大',
+    subtitle: '広告セット間の重複を排除してリーチを最大化し、オークション競争の自社食い合いを防ぎます。',
+    category: 'ターゲティング', difficulty: 'mid', effect: '★★★☆☆', timeEstimate: '2〜3日',
+    reason: '複数の広告セットが同じオーディエンスに配信されると、自社内でオークションが競合し（オーバーラップ）CPMが上昇します。またオーディエンスが狭すぎると機械学習の最適化余地がなくなります。',
+    steps: [
+      '【オーディエンスオーバーラップの確認】広告マネージャー→「オーディエンス」→「重複率を表示」で広告セット間の重複率を確認する',
+      '【重複率30%超の広告セットを統合】重複率が高い広告セットは統合を検討し、CV数を集約して学習を安定させる',
+      '【除外設定の追加】リターゲティング広告セットから既存顧客を除外するなど、明確にセグメントを分離する',
+      '【オーディエンスサイズの拡大】100万人未満のオーディエンスは機械学習の余地が少ないため、類似度を広げるまたは詳細ターゲティングの条件を緩和して拡大する',
+      '【Advantage+オーディエンスの試験導入】Metaが推奨するAdvantage+オーディエンスはAIが自動でオーバーラップを回避しながら配信するため、試験的に導入して比較する',
+    ],
+    comments: {
+      client: `複数の広告セット間でオーディエンスが重複しており、広告効率が低下しています。オーディエンス設定の最適化をご提案します。
+
+重複を解消することで自社広告同士の競合を防ぎ、同じ予算でより多くのユニークユーザーにリーチできるよう改善します。`,
+      internal: `オーバーラップはCBO（キャンペーン予算最適化）を使うことでMetaが自動的に最適配分するため、複数広告セットを同一CBO配下に置く方法も有効。ただしCBOは予算配分の制御が難しい点に注意。`,
+    }
+  },
+  mr12: {
+    title: '予算・入札戦略の最適化',
+    subtitle: '予算不足または入札設定のミスマッチを解消し、安定した配信と成果を確保します。',
+    category: '予算・入札', difficulty: 'low', effect: '★★★★☆', timeEstimate: '1〜3日',
+    reason: 'Meta広告のリーチが少ない場合、日予算が少なすぎる・入札上限が低すぎる・キャンペーン目標が配信に合っていないことが原因になりえます。最低日予算の目安はコンバージョン目標で「目標CPAの5〜10倍」が推奨です。',
+    steps: [
+      '【配信ステータスの確認】広告セットの「配信」列で「アクティブ」「予算不足」「入札金額が低すぎる」などのステータスを確認する',
+      '【日予算と目標CPAのバランス確認】日予算が目標CPAの5倍以上あるか確認する（例：目標CPA5,000円なら日予算25,000円以上が目安）',
+      '【入札戦略の見直し】「最低コスト（自動入札）」を使用しているか確認する。入札上限を設定している場合は上限を引き上げるか削除する',
+      '【CBO（キャンペーン予算最適化）への移行検討】複数の広告セットがある場合、CBOで予算を一元管理してMetaが効率的に配分するよう変更する',
+      '【段階的な予算増額】一度に50%以上の予算増額は学習をリセットさせる可能性があるため、週単位で20〜30%ずつ増額する',
+    ],
+    comments: {
+      client: `予算・入札設定の見直しをご提案します。
+
+現在の設定では広告が十分に配信されていない状態です。適切な予算と入札戦略に調整することで、リーチと成果数の改善が期待できます。`,
+      internal: `Meta広告の最低日予算目安：コンバージョン目標は目標CPAの5〜10倍。トラフィック目標は目標CPC×50程度。予算が少なすぎると学習フェーズを抜けられないだけでなく、配信自体が止まることがある。`,
+    }
+  },
+};
+
+// ============================================================
+// APP STATE
+// ============================================================
+let currentScreen = 'start'; // 'start', 'platform', 'question', 'result'
+let currentPlatform = 'google'; // 'google', 'yahoo', 'meta'
+let currentQuestionId = null;
+let history = []; // [{questionId, optionId, optionText}]
+let activeTab = 'client';
+
+// ============================================================
+// PLATFORM HELPERS
+// ============================================================
+function getActiveQuestions() {
+  if (currentPlatform === 'yahoo') return QUESTIONS_YAHOO;
+  if (currentPlatform === 'meta')  return QUESTIONS_META;
+  return QUESTIONS_GOOGLE;
+}
+function getActiveResults() {
+  if (currentPlatform === 'yahoo') return RESULTS_YAHOO;
+  if (currentPlatform === 'meta')  return RESULTS_META;
+  return RESULTS_GOOGLE;
+}
+function getFirstQuestion() {
+  return currentPlatform === 'meta' ? 'mq1' : currentPlatform === 'yahoo' ? 'yq1' : 'q1';
+}
+
+// ============================================================
+// UTILITY
+// ============================================================
+function getStepIndex(qid) {
+  const order = ['q1','q2','q3','q4','q6','q7','q8','q10','q11','q12','q14','q17','q18'];
+  const idx = order.indexOf(qid);
+  return idx >= 0 ? idx + 1 : 1;
+}
+
+function getTotalSteps() { return 3; }
+
+function getStepNum(q) {
+  if (!q) return 1;
+  return q.step || 1;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function showStart() {
+  currentScreen = 'start';
+  currentQuestionId = null;
+  history = [];
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('breadcrumbWrap').style.display = 'none';
+  renderStart();
+}
+
+function renderStart() {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="start-screen">
+
+      <!-- ヒーロー -->
+      <div class="start-hero-area">
+        <div class="start-badge">無料・登録不要・即時診断</div>
+        <h1 class="start-title">広告の課題を<br><span>3ステップで<span style="color:#3B72BA;text-shadow:0 0 20px rgba(59,114,186,0.4);">解決策</span>に変える</span></h1>
+        <p class="start-desc">質問に答えるだけで、今すぐ取り組める改善施策と具体的な操作手順をご提案します。</p>
+      </div>
+
+      <!-- 診断フロー -->
+      <div class="start-flow">
+        <div class="start-flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-body">
+            <div class="flow-label">STEP 1</div>
+            <div class="flow-text">課題を選ぶ</div>
+            <div class="flow-sub">6カテゴリから1つ</div>
+          </div>
+        </div>
+        <div class="flow-divider"></div>
+        <div class="start-flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-body">
+            <div class="flow-label">STEP 2</div>
+            <div class="flow-text">詳細に答える</div>
+            <div class="flow-sub">1〜2問の絞り込み</div>
+          </div>
+        </div>
+        <div class="flow-divider"></div>
+        <div class="start-flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-body">
+            <div class="flow-label">STEP 3</div>
+            <div class="flow-text">施策を確認する</div>
+            <div class="flow-sub">手順・コメント付き</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 対応課題 -->
+      <div class="start-categories">
+        <div class="start-section-label">対応できる6つの課題</div>
+        <div class="start-cat-grid">
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">🎯</div>
+            <div class="cat-body">
+              <div class="cat-name">CVが少ない</div>
+              <div class="cat-hint">問い合わせ・購入が取れない</div>
+            </div>
+          </div>
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">👆</div>
+            <div class="cat-body">
+              <div class="cat-name">クリックが少ない</div>
+              <div class="cat-hint">表示はされるがクリックされない</div>
+            </div>
+          </div>
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">💰</div>
+            <div class="cat-body">
+              <div class="cat-name">コスト・CPAが高い</div>
+              <div class="cat-hint">予算に対して成果が出ない</div>
+            </div>
+          </div>
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">⭐</div>
+            <div class="cat-body">
+              <div class="cat-name">品質スコアが低い</div>
+              <div class="cat-hint">スコア5以下・改善が必要</div>
+            </div>
+          </div>
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">👁️</div>
+            <div class="cat-body">
+              <div class="cat-name">表示回数が少ない</div>
+              <div class="cat-hint">広告がほとんど表示されない</div>
+            </div>
+          </div>
+          <div class="start-cat-item" onclick="startDiagnosis()">
+            <div class="cat-icon">🏗️</div>
+            <div class="cat-body">
+              <div class="cat-name">構造・設定を見直したい</div>
+              <div class="cat-hint">ブランド分離・競合対策など</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 特徴 2×2 -->
+      <div class="start-section-label">このツールでできること</div>
+      <div class="start-features-grid">
+        <div class="start-feat-card">
+          <div class="feat-icon">📋</div>
+          <div>
+            <div class="feat-title">30以上の改善施策</div>
+            <div class="feat-desc">具体的な操作手順が5ステップでわかる</div>
+          </div>
+        </div>
+        <div class="start-feat-card">
+          <div class="feat-icon">💬</div>
+          <div>
+            <div class="feat-title">報告コメント自動生成</div>
+            <div class="feat-desc">クライアント向け・社内向け2種をコピー</div>
+          </div>
+        </div>
+        <div class="start-feat-card">
+          <div class="feat-icon">⚡</div>
+          <div>
+            <div class="feat-title">最短2ステップで完了</div>
+            <div class="feat-desc">スキマ時間に素早く診断できる</div>
+          </div>
+        </div>
+        <div class="start-feat-card">
+          <div class="feat-icon">🔄</div>
+          <div>
+            <div class="feat-title">何度でも繰り返し診断</div>
+            <div class="feat-desc">複数の課題を順番に診断できる</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="start-cta-wrap">
+        <button class="btn btn-primary start-cta" onclick="startDiagnosis()">
+          診断を開始する &nbsp;→
+        </button>
+        <p class="start-cta-note">無料・登録不要・何度でも利用できます</p>
+      </div>
+
+    </div>
+  `;
+}
+
+function startDiagnosis() {
+  showPlatformSelect();
+}
+
+function showPlatformSelect() {
+  currentScreen = 'platform';
+  currentQuestionId = null;
+  history = [];
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('breadcrumbWrap').style.display = 'none';
+  renderPlatformSelect();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function selectPlatform(platform) {
+  currentPlatform = platform;
+  navigateToQuestion(getFirstQuestion());
+}
+
+function renderPlatformSelect() {
+  const platforms = [
+    {
+      id: 'google',
+      name: 'Google 検索広告',
+      sub: 'Google Ads',
+      icon: '🔵',
+      color: '#4285F4',
+      desc: 'Google検索に表示される検索広告の診断。コンバージョン・品質スコア・CPA改善など30以上の施策。',
+      count: '30施策',
+    },
+    {
+      id: 'yahoo',
+      name: 'Yahoo! 検索広告',
+      sub: 'Yahoo! Ads',
+      icon: '🟣',
+      color: '#FF0033',
+      desc: 'Yahoo! JAPANの検索広告診断。品質インデックス・Yahoo!タグ・目標CPA入札など日本特有の施策。',
+      count: '25施策',
+    },
+    {
+      id: 'meta',
+      name: 'Meta 広告',
+      sub: 'Meta Ads (Facebook / Instagram)',
+      icon: '🔷',
+      color: '#1877F2',
+      desc: 'FacebookとInstagramの広告診断。Metaピクセル・学習フェーズ・クリエイティブ疲弊など。',
+      count: '20施策',
+    },
+  ];
+
+  const cards = platforms.map(p => `
+    <div class="platform-card" onclick="selectPlatform('${p.id}')" style="--plat-color:${p.color}">
+      <div class="platform-card-top">
+        <div class="platform-icon">${p.icon}</div>
+        <div class="platform-info">
+          <div class="platform-name">${p.name}</div>
+          <div class="platform-sub">${p.sub}</div>
+        </div>
+        <div class="platform-count">${p.count}</div>
+      </div>
+      <p class="platform-desc">${p.desc}</p>
+      <div class="platform-arrow">診断を開始する →</div>
+    </div>
+  `).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="platform-select-screen">
+      <div class="platform-header">
+        <h2 class="platform-title">診断する広告媒体を選択してください</h2>
+        <p class="platform-subtitle">改善したい広告プラットフォームを選ぶと、専用の診断フローが始まります。</p>
+      </div>
+      <div class="platform-grid">${cards}</div>
+      <div class="action-buttons">
+        <button class="btn btn-ghost" onclick="showStart()">← トップに戻る</button>
+      </div>
+    </div>
+  `;
+}
+
+function navigateToQuestion(qid) {
+  currentScreen = 'question';
+  currentQuestionId = qid;
+  renderQuestion(qid);
+  updateProgressUI();
+  updateBreadcrumb();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderQuestion(qid) {
+  const q = getActiveQuestions()[qid];
+  if (!q) return;
+  const main = document.getElementById('main');
+
+  const cards = q.options.map(opt => `
+    <div class="option-card" onclick="selectOption('${qid}', '${opt.id}', '${opt.next}')">
+      <div class="option-icon">${opt.icon}</div>
+      <div class="option-body">
+        <div class="option-title">${opt.text}</div>
+        <div class="option-detail">${opt.detail}</div>
+      </div>
+      <div class="option-arrow">›</div>
+    </div>
+  `).join('');
+
+  main.innerHTML = `
+    <div class="question-panel">
+      <div class="question-step-label">${q.label}</div>
+      <h2 class="question-text">${q.text}</h2>
+      <p class="question-desc">${q.desc}</p>
+      <div class="options-grid">${cards}</div>
+      ${renderActionButtons(false)}
+    </div>
+  `;
+}
+
+function selectOption(qid, optId, next) {
+  const q = getActiveQuestions()[qid];
+  const opt = q ? q.options.find(o => o.id === optId) : null;
+  const optText = opt ? opt.text : '';
+  history.push({ questionId: qid, optionId: optId, optionText: optText });
+  if (next.startsWith('r') || next.startsWith('yr') || next.startsWith('mr')) {
+    navigateToResult(next);
+  } else {
+    navigateToQuestion(next);
+  }
+}
+
+function navigateToResult(rid) {
+  currentScreen = 'result';
+  currentQuestionId = rid;
+  activeTab = 'client';
+  renderResult(rid);
+  updateProgressUI();
+  updateBreadcrumb();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderResult(rid) {
+  const r = getActiveResults()[rid];
+  if (!r) return;
+  const main = document.getElementById('main');
+
+  const difficultyMap = {
+    low: { label: '易しい', cls: 'tag-difficulty-low' },
+    mid: { label: '普通', cls: 'tag-difficulty-mid' },
+    high: { label: '難しい', cls: 'tag-difficulty-high' },
+  };
+  const diff = difficultyMap[r.difficulty] || difficultyMap.mid;
+
+  const stepsHtml = r.steps.map((s, i) => `
+    <li class="step-item">
+      <div class="step-num">${i+1}</div>
+      <div class="step-text">${s.replace(/【([^】]+)】/g, '<strong>【$1】</strong>')}</div>
+    </li>
+  `).join('');
+
+  main.innerHTML = `
+    <div class="result-panel">
+      <div class="result-badge">✅ 推奨施策</div>
+      <h2 class="result-title">${r.title}</h2>
+      <p class="result-subtitle">${r.subtitle}</p>
+
+      <div class="tags-row" style="margin-top:-8px;margin-bottom:24px;">
+        <span class="tag ${diff.cls}">難易度: ${diff.label}</span>
+        <span class="tag tag-effect">期待効果: ${r.effect}</span>
+        <span class="tag tag-time">⏱ ${r.timeEstimate}</span>
+        <span class="tag tag-time">📂 ${r.category}</span>
+      </div>
+
+      <div class="result-section">
+        <div class="result-section-title">なぜこの施策が必要か</div>
+        <div class="reason-box">${r.reason}</div>
+      </div>
+
+      <div class="result-section">
+        <div class="result-section-title">操作手順</div>
+        <ol class="steps-list">${stepsHtml}</ol>
+      </div>
+
+      <div class="result-section">
+        <div class="result-section-title">報告コメント</div>
+        <div class="tabs">
+          <button class="tab-btn ${activeTab === 'client' ? 'active' : ''}" onclick="switchTab('client')">クライアント向け</button>
+          <button class="tab-btn ${activeTab === 'internal' ? 'active' : ''}" onclick="switchTab('internal')">社内・担当者向け</button>
+        </div>
+        <div class="tab-panel">
+          <div class="comment-text" id="commentText">${activeTab === 'client' ? r.comments.client : r.comments.internal}</div>
+          <button class="copy-btn" id="copyBtn" onclick="copyComment('${rid}')">
+            <span id="copyIcon">📋</span> <span id="copyLabel">コメントをコピー</span>
+          </button>
+        </div>
+      </div>
+
+      ${renderActionButtons(true)}
+    </div>
+  `;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  const rid = currentQuestionId;
+  const r = getActiveResults()[rid];
+  if (!r) return;
+  document.getElementById('commentText').textContent = tab === 'client' ? r.comments.client : r.comments.internal;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.includes(tab === 'client' ? 'クライアント' : '社内'));
+  });
+  const copyBtn = document.getElementById('copyBtn');
+  if (copyBtn) { copyBtn.className = 'copy-btn'; document.getElementById('copyIcon').textContent = '📋'; document.getElementById('copyLabel').textContent = 'コメントをコピー'; }
+}
+
+function copyComment(rid) {
+  const r = getActiveResults()[rid];
+  if (!r) return;
+  const text = activeTab === 'client' ? r.comments.client : r.comments.internal;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const icon = document.getElementById('copyIcon');
+    const label = document.getElementById('copyLabel');
+    if (btn && icon && label) {
+      btn.classList.add('copied');
+      icon.textContent = '✅';
+      label.textContent = 'コピーしました！';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        icon.textContent = '📋';
+        label.textContent = 'コメントをコピー';
+      }, 2500);
+    }
+  });
+}
+
+function renderActionButtons(isResult) {
+  const hasBack = history.length > 0;
+  return `
+    <div class="action-buttons">
+      ${hasBack ? `<button class="btn btn-secondary" onclick="goBack()">← 戻る</button>` : `<button class="btn btn-secondary" onclick="showPlatformSelect()">← 媒体選択に戻る</button>`}
+      <button class="btn btn-ghost" onclick="showStart()">🔄 最初からやり直す</button>
+      ${isResult ? `<button class="btn btn-primary" onclick="showPlatformSelect()">別の課題を診断する</button>` : ''}
+    </div>
+  `;
+}
+
+function goBack() {
+  if (history.length === 0) { showPlatformSelect(); return; }
+  history.pop();
+  if (history.length === 0) {
+    navigateToQuestion(getFirstQuestion());
+    return;
+  }
+  const last = history[history.length - 1];
+  const q = getActiveQuestions()[last.questionId];
+  if (!q) { showPlatformSelect(); return; }
+  navigateToQuestion(last.questionId);
+  history.pop();
+}
+
+// ============================================================
+// PROGRESS UI
+// ============================================================
+function updateProgressUI() {
+  const wrap = document.getElementById('progressWrap');
+  const fill = document.getElementById('progressFill');
+  const steps = document.getElementById('progressSteps');
+  if (!wrap || !fill || !steps) return;
+
+  wrap.style.display = 'block';
+
+  const stepLabels = ['課題の特定', '詳細確認', '施策の特定'];
+  const currentStep = currentScreen === 'result' ? 3 : (history.length === 0 ? 1 : Math.min(history.length + 1, 3));
+  const pct = Math.round((currentStep / 3) * 100);
+
+  fill.style.width = pct + '%';
+  steps.innerHTML = stepLabels.map((label, i) => {
+    const stepNum = i + 1;
+    let cls = '';
+    if (stepNum < currentStep || currentScreen === 'result') cls = 'done';
+    else if (stepNum === currentStep) cls = 'active';
+    return `<span class="progress-step ${cls}">STEP ${stepNum}: ${label}</span>`;
+  }).join('');
+}
+
+function updateBreadcrumb() {
+  const wrap = document.getElementById('breadcrumbWrap');
+  const bc = document.getElementById('breadcrumb');
+  if (!wrap || !bc) return;
+
+  if (history.length === 0) {
+    wrap.style.display = 'none';
+    return;
+  }
+
+  wrap.style.display = 'block';
+
+  const items = history.map((h, i) => {
+    const arrow = i > 0 ? '<span class="breadcrumb-arrow">›</span>' : '';
+    return `${arrow}<div class="breadcrumb-item"><span class="label" title="${h.optionText}">${h.optionText}</span></div>`;
+  });
+
+  if (currentScreen === 'result' && currentQuestionId) {
+    const r = getActiveResults()[currentQuestionId];
+    if (r) {
+      items.push(`<span class="breadcrumb-arrow">›</span><div class="breadcrumb-item"><span class="label" style="color:var(--accent);border-color:var(--accent);">✅ ${r.title}</span></div>`);
+    }
+  }
+
+  bc.innerHTML = items.join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+showStart();
+</script>
+</body>
+</html>
